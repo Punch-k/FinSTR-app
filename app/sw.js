@@ -1,7 +1,7 @@
 /* FinSTR Paper service worker. Network first (prices and the app are fresh when online), the last copy when
    offline. Its scope is /app/ only, so it never sees the FinSTR desktop site's pages, and it only ever creates or
    clears its own caches (names starting fsp-). */
-const CACHE = 'fsp-v2';
+const CACHE = 'fsp-v3';
 const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'broker.js', 'icons.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {

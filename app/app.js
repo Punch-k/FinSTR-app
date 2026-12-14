@@ -380,7 +380,7 @@ async function install(){
   openSheet(`<div class="sh"><h3 id="sheetTitle">Install FinSTR Paper</h3><div class="sub">Opens full screen from your home screen, like an app</div></div>
     <div class="card"><ol class="steps">${ios
       ? `<li>Tap the <b>Share</b> button (the square with an arrow, at the bottom in Safari or the top right in Chrome).</li><li>Scroll and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>`
-      : `<li>Tap the browser menu <b>⋮</b> at the top right.</li><li>Tap <b>Install app</b> (or <b>Add to Home screen</b>), then <b>Install</b>.</li>`}</ol></div>
+      : `<li>Tap the Chrome menu <b>⋮</b> at the top right.</li><li>Tap <b>Install app</b>. If you only see <b>Add to Home screen</b>, tap it and pick <b>Install</b>, not Create shortcut (a shortcut shows a small Chrome badge).</li>`}</ol></div>
     <div class="dock"><button type="button" class="btn pri wide" id="startBtn">Done</button></div>`, 'Install');
 }
 
@@ -589,6 +589,7 @@ async function refresh(){
 }
 
 // ---------- start ----------
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 (async function start(){
   document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML = icon(el.dataset.icon));
   installUI();
@@ -601,6 +602,5 @@ async function refresh(){
   if(QL.length && !first) await settle();
   setTab(ui.tab);
   if(first) welcome();
-  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 })();
