@@ -8,6 +8,8 @@ Builds every file the static site reads, from free Yahoo Finance data:
     data/groups.json          sector and industry performance
     data/meta.json            run time, counts, failures, data source notes
     data/track.json           live, out-of-sample record of the FinSTR Signal (see pipeline/track.py)
+    data/quotes.json          compact quotes for the paper-trading app (/app/)
+    data/ticks.json           last 7 days of price updates; paper orders fill at the next one (see pipeline/ticks.py)
     data/quote/<TICKER>.json  per-company detail: 2y daily OHLCV, profile, news
 
 Design rules
@@ -44,6 +46,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import signals  # noqa: E402  (pipeline/signals.py)
 import context  # noqa: E402  (pipeline/context.py: session pace, why-it-moved)
 import track  # noqa: E402  (pipeline/track.py: live signal record)
+import ticks  # noqa: E402  (pipeline/ticks.py: paper-trading app price files)
 import events_calendar  # noqa: E402  (pipeline/events_calendar.py: earnings + economic calendar)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -707,6 +710,13 @@ def main():
 
     with open(os.path.join(DATA, "screener.json"), "w", encoding="utf-8") as f:
         json.dump(rows, f, separators=(",", ":"))
+
+    # paper-trading app (/app/): compact quotes + the last 7 days of price updates (orders fill at the next update)
+    if not args.limit:
+        try:
+            ticks.run(rows, DATA, PREVIOUS_URL or None, UA, NOW_ET, last_bar.date() if last_bar is not None else None, stale)
+        except Exception as e:  # noqa: BLE001  never let the app files stop the site build
+            print(f"[warn] ticks: {e}", file=sys.stderr)
 
     # Autopilot: daily headline tone (history carried from the live site) and a 5-year test of the example rules
     try:

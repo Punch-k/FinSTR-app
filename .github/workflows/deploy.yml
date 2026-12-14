@@ -97,7 +97,8 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html llms.txt privacy.html terms.html _site/
-          cp -r assets data _site/
+          cp -r assets data app _site/
+          rm -f _site/app/*.test.js
           python pipeline/pages.py --data data --out _site   # per-stock pages, sitemap, robots
           touch _site/.nojekyll
 

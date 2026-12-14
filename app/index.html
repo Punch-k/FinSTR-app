@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FinSTR Paper: $100,000 Practice Account</title>
+<meta name="description" content="Practise investing in S&amp;P 500 stocks with $100,000 of paper money: market map, screener, signals and a practice portfolio. A simulation, not investment advice.">
+<meta name="theme-color" content="#0b0e14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FinSTR Paper">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./" aria-label="FinSTR Paper home"><img src="icon-180.png" alt="" width="24" height="24"><b>FinSTR</b><span>Paper</span></a>
+  <label class="search"><span class="ic" data-icon="search"></span><input id="q" type="search" placeholder="Search ticker or company" autocomplete="off" spellcheck="false" aria-label="Search stocks" aria-controls="sugg" aria-expanded="false"></label>
+  <button type="button" id="installBtn" class="inst" hidden>Install</button>
+</header>
+<div id="sugg" class="sugg" role="listbox" hidden></div>
+<main id="main"><p class="empty">Loading prices…</p></main>
+<nav class="tabs" aria-label="Sections">
+  <button type="button" data-tab="home" aria-current="page"><span class="ic" data-icon="home-simple"></span>Home</button>
+  <button type="button" data-tab="maps"><span class="ic" data-icon="view-grid"></span>Maps</button>
+  <button type="button" data-tab="screener"><span class="ic" data-icon="filter-list"></span>Screener</button>
+  <button type="button" data-tab="portfolio"><span class="ic" data-icon="wallet"></span>Portfolio</button>
+  <button type="button" data-tab="watchlist"><span class="ic" data-icon="star"></span>Watchlist</button>
+</nav>
+<div id="sheetBg" class="sheet-bg" hidden></div>
+<section id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <button type="button" id="sheetX" class="x" aria-label="Close"><span class="ic" data-icon="xmark"></span></button>
+  <div id="sheetBody"></div>
+</section>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script src="icons.js"></script>
+<script src="broker.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
