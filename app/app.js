@@ -29,7 +29,7 @@ const sec = (s) => SEC_SHORT[s] || s || '—';
 const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke-width="1" aria-hidden="true">${(window.ICONS||{})[n]||''}</svg>`;
 const ic = (n) => `<span class="ic">${icon(n)}</span>`;
 
-let Q = {}, QL = [], MARKET = [], asOf = 0, acc = null, watch = new Set();
+let Q = {}, QL = [], MARKET = [], asOf = 0, qSession = 1, qDate = null, acc = null, watch = new Set();
 const ui = Object.assign({tab:'home', sig:'gainers', sigN:10, view:'overview', sort:{k:'marketCapRaw', d:-1}, f:{}, shown:50,
   mapP:'d', mapSec:'', pseg:'holdings', range:'6M', histN:20}, load(UI_KEY, {}));
 ui.shown = 50; ui.sigN = 10; ui.histN = 20;
@@ -48,7 +48,11 @@ function nextUpdate(fromMs){
   return null;
 }
 function nextAt(){ const t = nextUpdate(Math.max(Date.now(), asOf*1000 + 60000)); return t ? etTime(t) + (sameDay(t) ? '' : ' ' + etDay(t)) : 'the next update'; }
-const pricesAt = () => 'Prices ' + etTime(asOf*1000) + (sameDay(asOf*1000) ? '' : ' · ' + etDay(asOf*1000));
+// built in-session: the time of that update; built after hours or on a holiday: the close of the last trading day
+const pricesAt = () => !qSession && qDate
+  ? 'Close · ' + new Date(qDate+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})
+  : 'Prices ' + etTime(asOf*1000) + (sameDay(asOf*1000) ? '' : ' · ' + etDay(asOf*1000));
+const lastAt = () => !qSession && qDate ? pricesAt().replace('Close · ', 'close ') : etTime(asOf*1000);
 
 // ---------- storage (this app's own keys only) ----------
 function load(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v==null ? d : v; }catch(e){ return d; } }
@@ -69,6 +73,7 @@ async function loadData(){
   QL = q.rows.map(r => { const o = {}; q.fields.forEach((f,i)=>o[f]=r[i]); o.factors = Object.fromEntries(q.factors.map((k,i)=>[k, (o.factors||[])[i]]));
     if(typeof o.sector==='number') o.sector = S[o.sector]; if(typeof o.industry==='number') o.industry = I[o.industry]; return o; });
   Q = Object.fromEntries(QL.map(o=>[o.ticker,o])); MARKET = m || []; asOf = q.asOf;
+  qSession = q.session === 0 ? 0 : 1; qDate = q.priceDate || null;
 }
 async function settle(){
   if(!acc) return;
@@ -447,7 +452,7 @@ async function drawStockChart(tk){
 
 function openTrade(tk, side){
   const o = Q[tk]; ui.trade = {tk, side, mode:'usd'};
-  openSheet(`<div class="sh"><h3 id="sheetTitle"></h3><div class="sub">${esc(o.name)} · last ${money(o.price)}, ${esc(pricesAt())}</div></div>
+  openSheet(`<div class="sh"><h3 id="sheetTitle"></h3><div class="sub">${esc(o.name)} · last ${money(o.price)} at ${esc(lastAt())}</div></div>
     <div class="btns">
       <div class="pills" role="group" aria-label="Side"><button type="button" data-side="buy">Buy</button><button type="button" data-side="sell">Sell</button></div>
       <div class="pills" role="group" aria-label="Order in"><button type="button" data-mode="usd" aria-pressed="true">Dollars</button><button type="button" data-mode="sh" aria-pressed="false">Shares</button></div>

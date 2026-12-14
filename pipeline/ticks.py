@@ -77,8 +77,11 @@ def run(rows, data_dir, previous_url, ua, now_et, last_bar_date, stale=()):
 
     lookups = {"sector": {}, "industry": {}}       # dicts keep insertion order: value -> index
     qrows = [_quote_row(r, lookups) for r in live]
+    session = 1 if in_session(now_et, last_bar_date) else 0
     with open(os.path.join(data_dir, "quotes.json"), "w", encoding="utf-8") as f:
-        json.dump({"asOf": now, "fields": QUOTE_FIELDS, "factors": FACTORS,
+        # session 0 = built outside the regular session: the prices are the close of priceDate, not of asOf's hour
+        json.dump({"asOf": now, "session": session, "priceDate": last_bar_date.isoformat() if last_bar_date else None,
+                   "fields": QUOTE_FIELDS, "factors": FACTORS,
                    "rows": qrows, "sectors": list(lookups["sector"]), "industries": list(lookups["industry"])}, f, separators=(",", ":"))
 
     prev = _load_previous(previous_url, ua) or {}
@@ -92,7 +95,7 @@ def run(rows, data_dir, previous_url, ua, now_et, last_bar_date, stale=()):
         snaps.append({"t": int(s["t"]), "s": 1 if s.get("s") else 0, "p": [by.get(t) for t in tickers]})
     price = {r["ticker"]: (round(r["price"], 2) if _isnum(r.get("price")) and r["ticker"] not in stale else None)
              for r in live}
-    snaps.append({"t": now, "s": 1 if in_session(now_et, last_bar_date) else 0, "p": [price[t] for t in tickers]})
+    snaps.append({"t": now, "s": session, "p": [price[t] for t in tickers]})
     snaps.sort(key=lambda s: s["t"])
     with open(os.path.join(data_dir, "ticks.json"), "w", encoding="utf-8") as f:
         json.dump({"v": 1, "asOf": now, "tickers": tickers, "snaps": snaps}, f, separators=(",", ":"))
