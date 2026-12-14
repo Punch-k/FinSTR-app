@@ -67,6 +67,7 @@ private-repo template: [`autopilot/template/`](autopilot/template) · test your 
 | **Maps and markets** | Market-cap treemap and bubble view by timeframe · index cards, futures, currencies, crypto · sector and industry groups · calendar (earnings preview, earnings, dividends, US economic releases) · news |
 | **Stock pages** | A fast, no-JavaScript page per company at `/stock/TICKER/` and an [A-Z index by sector](https://punch-k.github.io/FinSTR-app/stock/), rebuilt on every deploy |
 | **Autopilot** | Monthly plan from your rules · headline tone per stock and market · backtest vs the core fund · fill check and TFSA-room tracking ([docs/AUTOPILOT.md](docs/AUTOPILOT.md)) |
+| **FinSTR Paper (phone app)** | A $100,000 practice account at [`/app/`](https://punch-k.github.io/FinSTR-app/app/): Finviz-style Home signals, S&P 500 map, screener, portfolio vs the S&P 500, watchlist. Orders fill at the next price update, never the on-screen price; installable on Android and iPhone ([docs/PAPER_APP.md](docs/PAPER_APP.md)) |
 | **Automation** | Email / Telegram / Slack / phone-push digests and alerts · [MCP server](#mcp-server-claude-cursor-and-other-ai-assistants) · every dataset as public JSON documented in [`llms.txt`](https://punch-k.github.io/FinSTR-app/llms.txt) |
 
 ## Data and method
@@ -188,9 +189,12 @@ ready-made prompt with your holdings and their data for any AI assistant.
 | Path | What it is |
 |---|---|
 | `index.html` | The site: screener, maps, quote page, signals, portfolio, home, sign-in |
+| `app/` | FinSTR Paper, the phone practice-trading app (`broker.js` trading rules + `broker.test.js`; own storage, never touches the site's data) |
 | `assets/` | Icon and social preview image |
 | `pipeline/` | `fetch.py` data builder, `signals.py` signal engine and backtest, `digest.py` email digest, `universe.csv` (S&P 500 list), `requirements.txt` |
 | `pipeline/context.py`, `pipeline/track.py` | "Why it moved" context and volume pace; the live out-of-sample signal record |
+| `pipeline/ticks.py` | `data/quotes.json` (compact quotes for the app) and `data/ticks.json` (7 days of price updates, used to fill paper orders) |
+| `tools/` | `app_smoke.js` (Node smoke test of the app) and `app_shots.py` (phone-width screenshots) |
 | `pipeline/pages.py` | Generates the per-stock pages, stock index and sitemap at deploy time |
 | `pipeline/mcp_server.py` | MCP server for AI assistants (stdio, standard library only) |
 | `docs/ROADMAP.md` | Product roadmap and comparison with other free tools |

@@ -22,6 +22,8 @@ Source: Yahoo Finance via yfinance and Yahoo Finance RSS. Educational use; not i
 - [data/markets.json](https://punch-k.github.io/FinSTR-app/data/markets.json): index cards, 26 futures, 12 currency pairs, crypto
 - [data/news.json](https://punch-k.github.io/FinSTR-app/data/news.json): headline lists for market, macro, stocks and ETFs
 - [data/benchmark.json](https://punch-k.github.io/FinSTR-app/data/benchmark.json): SPY daily closes (for "vs S&P 500" comparisons)
+- [data/quotes.json](https://punch-k.github.io/FinSTR-app/data/quotes.json): compact quotes for the FinSTR Paper app: "fields" names each column of "rows"; sector and industry are indexes into "sectors" and "industries"; factors are [trend, momentum, value, quality, growth, risk]; volumes in millions of shares
+- [data/ticks.json](https://punch-k.github.io/FinSTR-app/data/ticks.json): every price update of the last 7 days ({tickers, snaps: [{t (Unix s), s (1 = regular session), p: [price per ticker]}]}), used to fill paper orders at the first update after they were placed
 
 ## Pages
 
