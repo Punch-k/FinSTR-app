@@ -48,6 +48,7 @@ import context  # noqa: E402  (pipeline/context.py: session pace, why-it-moved)
 import track  # noqa: E402  (pipeline/track.py: live signal record)
 import ticks  # noqa: E402  (pipeline/ticks.py: paper-trading app price files)
 import events_calendar  # noqa: E402  (pipeline/events_calendar.py: earnings + economic calendar)
+import validate  # noqa: E402  (pipeline/validate.py: screener split for the site's first load, pre-publish check)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
@@ -710,6 +711,12 @@ def main():
 
     with open(os.path.join(DATA, "screener.json"), "w", encoding="utf-8") as f:
         json.dump(rows, f, separators=(",", ":"))
+    # the site's first load skips the heavy news and insider lists; it fetches them only when they are opened
+    lite, extra = validate.split_screener(rows)
+    with open(os.path.join(DATA, "screener-lite.json"), "w", encoding="utf-8") as f:
+        json.dump(lite, f, separators=(",", ":"))
+    with open(os.path.join(DATA, "screener-extra.json"), "w", encoding="utf-8") as f:
+        json.dump(extra, f, separators=(",", ":"))
 
     # paper-trading app (/app/): compact quotes + the last 7 days of price updates (orders fill at the next update)
     if not args.limit:

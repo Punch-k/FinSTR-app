@@ -202,8 +202,9 @@ ready-made prompt with your holdings and their data for any AI assistant.
 | `llms.txt` | Data documentation for AI agents and automation tools |
 | `.github/workflows/deploy.yml` | Build and GitHub Pages deploy; a freshness gate (`pipeline/freshness.py`) rebuilds only when a refresh slot has passed |
 | `.github/workflows/digest.yml` | Self-hosted email digest (fork, add secrets, receive emails) |
-| `server/` | Optional local Flask app: Portfolio portfolio/lot tracker (adapted from  Portfolio) and the experimental Quant Desk. Not part of the live site. |
-| `docs/` | Project notes and the earlier code-quality report |
+| `pipeline/validate.py` | Splits the screener for the site's first load and checks every new snapshot before it is published |
+| `pipeline/tests/` | Tests for the signal engine, the live record, refresh timing and the snapshot check (`python -m pytest -q pipeline/tests`) |
+| `docs/` | Roadmap, paper-app notes and scheduler notes |
 
 ## Run your own copy
 
@@ -226,16 +227,13 @@ python pipeline/fetch.py            # about 5 minutes for the full S&P 500
 python pipeline/fetch.py --limit 25 # quick test run
 python pipeline/pages.py --out .    # optional: per-stock pages and sitemap
 python -m http.server 8000          # then open http://localhost:8000
-```
-
-Optional local portfolio manager (Portfolio):
-
-```bash
-cd server
-pip install -r requirements.txt
-python app.py                       # http://localhost:1817/portfolio/home
+python -m pytest -q pipeline/tests  # tests (also run before every deploy)
 ```
 
 ## Tech
 
 Python (pandas, yfinance) · GitHub Actions · GitHub Pages · vanilla JavaScript · D3 (treemap) · TradingView Lightweight Charts · Supabase (Auth, Postgres, row-level security) · Resend · Ollama / any OpenAI-compatible model (optional) · MCP
+
+## Licence
+
+[MIT](LICENSE) © 2026 Prapanch Kokkalemada. Market data comes from Yahoo Finance and other public sources and is not covered by the licence. FinSTR is educational research, not investment advice.

@@ -61,7 +61,13 @@ jobs:
           cache-dependency-path: pipeline/requirements.txt
 
       - name: Install pipeline dependencies
-        run: pip install -r pipeline/requirements.txt
+        run: pip install -r pipeline/requirements.txt pytest
+
+      # A failing test stops the run before anything is published, so the live site keeps its last good build.
+      - name: Test the pipeline and the paper-trading engine
+        run: |
+          python -m pytest -q pipeline/tests
+          node app/broker.test.js
 
       - name: Work out this site's address (so forks publish under their own)
         env:
@@ -82,6 +88,12 @@ jobs:
           # keep-last-good: tickers that fail this run reuse the currently published values
           FINSTR_PREVIOUS_URL: ${{ env.FINSTR_SITE }}
         run: python pipeline/fetch.py
+
+      - name: Check the new snapshot before publishing (row count, prices, signals, freshness)
+        run: python pipeline/validate.py
+
+      - name: Smoke-test the paper-trading app on the new data
+        run: node tools/app_smoke.js
 
       - name: Keep a backup copy of the live signal record
         run: mkdir -p .track-cache && cp data/track.json .track-cache/track.json

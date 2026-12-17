@@ -441,8 +441,10 @@
   .news-item:last-child{border-bottom:none;}
   .news-time{font-size:11px;color:var(--dim);white-space:nowrap;min-width:48px;margin-top:1px;font-variant-numeric:tabular-nums;}
   .news-src-icon{width:20px;height:20px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#fff;flex-shrink:0;margin-top:1px;}
-  .news-headline{font-size:12.5px;color:var(--accent);cursor:pointer;line-height:1.45;}
+  .news-headline{font-size:12.5px;color:var(--accent);cursor:pointer;line-height:1.45;text-decoration:none;}
   .news-headline:hover{text-decoration:underline;}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+  .ap-disclaimer{margin:10px 0 14px;}
   .news-loading{padding:60px;text-align:center;color:var(--dim);}
 
   /* Shimmering placeholder tiles so Futures/Forex reads as "loading" not "stuck" during
@@ -689,6 +691,15 @@
     cursor:help;vertical-align:middle;text-transform:none;letter-spacing:0;flex-shrink:0;}
   .info-i:hover,.info-i:focus-visible{border-color:var(--accent);color:var(--accent);outline:none;}
   @media (pointer:coarse){ .info-i{width:20px;height:20px;font-size:12px;} }
+  /* Phones and touch screens: tap areas of at least ~34px (the ::after extends the hit box, so nothing moves)
+     and text no smaller than 12px. */
+  @media (max-width:700px), (pointer:coarse){
+    .info-i{position:relative;} .info-i::after{content:"";position:absolute;inset:-9px;}
+    .sp-lk a{position:relative;} .sp-lk a::after{content:"";position:absolute;inset:-9px -3px;}
+    .sp-li .sp-lk, .sp-li .r, .sp-li span{font-size:12.5px;}
+    .sp-key, .sp-key-note{font-size:12px;}
+    .q-seg button{font-size:12.5px;padding:8px 12px;min-height:34px;}
+  }
   #tipBox{position:fixed;z-index:3000;max-width:min(300px,calc(100vw - 16px));padding:9px 11px;border-radius:7px;
     background:var(--panel);color:var(--text);border:1px solid var(--border);box-shadow:0 6px 24px rgba(0,0,0,.35);
     font-size:12.5px;line-height:1.45;font-weight:400;text-transform:none;letter-spacing:0;display:none;pointer-events:none;}
@@ -977,12 +988,13 @@
 <body>
 <div class="wrap">
 
+  <h1 class="sr-only">FinSTR: free S&amp;P 500 research, screener, market maps and signals</h1>
   <div class="topnav">
     <div class="topnav-bar">
-      <a class="brand brand-word" href="#" onclick="setView('screener');return false" aria-label="FinSTR home"><img class="bw-ico" src="assets/img/finstr-icon-180.png" alt="" width="24" height="24"><span>Fin<b>STR</b></span><span class="bw-tag">· <b>Stock Trade Recommendation</b> <span class="bw-os">(Open Source)</span></span></a>
+      <a class="brand brand-word" href="#" onclick="setView('screener');return false" aria-label="FinSTR home"><img class="bw-ico" src="assets/img/finstr-icon-180.png" alt="" width="24" height="24"><span>Fin<b>STR</b></span><span class="bw-tag">· <b>S&amp;P 500 Research</b> <span class="bw-os">(Open Source)</span></span></a>
       <span class="top-links"><a href="#" onclick="openAbout();return false">Methodology</a><span>·</span><a href="stock/">All stocks</a></span>
       <input id="globalSearchInput" class="global-search" type="text" placeholder="Search ticker or company…" maxlength="40" aria-label="Search ticker or company">
-      <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileMenu()">☰</button>
+      <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileMenu()" aria-label="Menu">☰</button>
     </div>
     <div class="topnav-body" id="topnavBody">
       <div class="nav-links">
@@ -1033,7 +1045,7 @@
         <div class="sp-top"><div class="panel-title">Sector Performance (filtered view)</div>
           <span class="q-seg sp-tf" id="spTf"><button data-tf="d" class="on" onclick="setSpTf('d')">Day</button><button data-tf="w" onclick="setSpTf('w')">Week</button><button data-tf="m" onclick="setSpTf('m')">Month</button><button data-tf="ytd" onclick="setSpTf('ytd')">YTD</button></span></div>
         <div class="sp-signal">
-          <select id="signalFilter" onchange="onSignalChange()">
+          <select id="signalFilter" onchange="onSignalChange()" aria-label="Signal filter">
                       <option value="none">Signal: None (all stocks)</option>
                       <option value="top_gainers">Top Gainers</option>
                       <option value="top_losers">Top Losers</option>
@@ -1067,13 +1079,13 @@
         </div>
         <div class="filters-body">
           <div id="filterGroupDescriptive" class="filter-group">
-            <div class="filter-field"><label>Sector</label>
+            <div class="filter-field"><label for="sectorFilter">Sector</label>
               <select id="sectorFilter" onchange="onFilterChange()">
                 <option value="All">All Sectors</option>
               </select>
             </div>
-            <div class="filter-field"><label>Industry</label><select id="industryFilter" onchange="onFilterChange()"></select></div>
-            <div class="filter-field"><label>Market Cap</label>
+            <div class="filter-field"><label for="industryFilter">Industry</label><select id="industryFilter" onchange="onFilterChange()"></select></div>
+            <div class="filter-field"><label for="capFilter">Market Cap</label>
               <select id="capFilter" onchange="onFilterChange()">
                 <option value="All">Any</option><option value="mega">Mega (&gt;$200B)</option><option value="large">Large ($10B–$200B)</option>
                 <option value="mid">Mid ($2B–$10B)</option><option value="small">Small (&lt;$2B)</option>
@@ -1391,6 +1403,7 @@
       <div><b>4 · Approve</b><span>The plan arrives by email or phone; you place the orders (~5 min)</span></div>
       <div><b>5 · Log</b><span>Each evening it checks what filled and your TFSA room</span></div>
     </div>
+    <p class="dim-note ap-disclaimer"><b>Not investment advice.</b> Autopilot applies rules you write to public data; it does not know your finances or goals. Backtests and the live record are past results, which do not predict future returns. Every order is your decision.</p>
     <div class="sg-card"><h3>Backtest of the example rules <span class="dim-note" id="apPeriod"></span></h3>
       <div id="apStats" class="sg-stats ap-stats"></div>
       <div class="ap-legend" id="apLegend"></div>
@@ -1623,8 +1636,23 @@
 </div>
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
-<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js" integrity="sha384-su5kReKyYlIFrI62mbQRKXHzFobMa7BHp1cK6julLPbnYcCW9NIZKJiTODjLPeDh" crossorigin="anonymous"></script>
+<script>
+// The price-chart library is only needed by the chart views, so it is fetched the first time one opens
+// (not on every visit). The integrity hash makes the browser refuse a changed copy from the CDN.
+let _lwLoad = null;
+function ensureLW(){
+  if(window.LightweightCharts) return Promise.resolve();
+  return _lwLoad || (_lwLoad = new Promise((res, rej)=>{
+    const s = document.createElement('script');
+    s.src = 'https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js';
+    s.integrity = 'sha384-JZigAjwiaZtkUbA44CWkPaT3iBb/mU5pO6QOANp+OqHd4q+1+7MG1kzp2OOP9ZfP';
+    s.crossOrigin = 'anonymous';
+    s.onload = res; s.onerror = ()=>{ _lwLoad = null; rej(new Error('chart library failed to load')); };
+    document.head.appendChild(s);
+  }));
+}
+</script>
 <script>
 // ---------- DATA ----------
 // Real data only. Rows come from data/screener.json, built by pipeline/fetch.py from Yahoo
@@ -1655,6 +1683,15 @@ function sparkSvg(vals, w=200, h=60, color){
   const min=Math.min(...vals), max=Math.max(...vals), rng=(max-min)||1;
   const pts = vals.map((v,i)=>`${(i/(vals.length-1)*w).toFixed(1)},${(h-2-((v-min)/rng)*(h-4)).toFixed(1)}`).join(' ');
   return `<svg class="fx-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${color||'currentColor'}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+// News and insider lists are not in the first download (screener-lite.json). The first view that needs them
+// fetches screener-extra.json once and merges it into stockData; later calls reuse the same promise.
+let extrasLoaded = null;
+function loadExtras(){
+  if(!extrasLoaded) extrasLoaded = fetch(`data/screener-extra.json?v=${(dataMeta && dataMeta.generatedAt) || ''}`)
+    .then(r=> r.ok ? r.json() : {}).catch(()=>({}))
+    .then(x=>{ stockData.forEach(s=>{ const e = x[s.ticker]; if(e){ s.news = e.news; s.insiderTransactions = e.insiderTransactions; } }); });
+  return extrasLoaded;
 }
 function newsFromRow(s){
   return (s.news||[]).map(a=>({title:a.title, link:a.link, publisher:a.source||a.publisher, date:a.ts? new Date(a.ts*1000).toISOString() : a.date, ticker:s.ticker}));
@@ -1743,7 +1780,7 @@ const XF_BY = Object.fromEntries(XF.map(f=>[f[0], f]));
 function buildExtraFilters(){
   for(const [id, grp, label, opts] of XF){
     const host = document.getElementById('filterGroup'+grp); if(!host || document.getElementById(id)) continue;
-    host.insertAdjacentHTML('beforeend', `<div class="filter-field"><label>${label}</label><select id="${id}" onchange="onExtraFilter('${id}')"><option value="All">Any</option>${opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>`);
+    host.insertAdjacentHTML('beforeend', `<div class="filter-field"><label for="${id}">${label}</label><select id="${id}" onchange="onExtraFilter('${id}')"><option value="All">Any</option>${opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>`);
   }
 }
 function onExtraFilter(id){
@@ -3647,6 +3684,9 @@ function insLabel(r){ if(r.label) return r.label; const t=(r.transaction||'').tr
 function fMoney(v){ if(!isNum(v)) return '-'; const a=Math.abs(v); return '$'+(a>=1e9?(a/1e9).toFixed(2)+'B':a>=1e6?(a/1e6).toFixed(1)+'M':a>=1e3?(a/1e3).toFixed(0)+'K':a.toFixed(0)); }
 function renderInsidersFor(s, q){
   const ins = q && q.insiders;
+  if(!(ins && ins.recent) && s.insiderTransactions === undefined){
+    loadExtras().then(()=>{ if(modalTicker === s.ticker && s.insiderTransactions) renderInsidersFor(s, q); });
+  }
   const rows = (ins && ins.recent) || s.insiderTransactions || [];
   const el = document.getElementById('qInsiderTable');
   const head = document.querySelector('#qInsiders .q-block-head');
@@ -3684,6 +3724,7 @@ function insiderVolume(mo, s){
 }
 let insChart = null;
 function drawInsiderPriceChart(s, q){
+  if(!window.LightweightCharts) return;
   const holder = document.getElementById('insChart');
   if(insChart){ try{ insChart.remove(); }catch(e){} insChart = null; }
   if(!holder || !q || !q.history) return;
@@ -3768,7 +3809,7 @@ async function loadQuotePanel(s){
   document.getElementById('qConsensus').innerHTML = ''; document.getElementById('qRatings').innerHTML = '';
   if(qpChart){ try{ qpChart.remove(); }catch(e){} qpChart = null; }
   holder.innerHTML = '<div class="news-loading">Loading chart…</div>';
-  const q = await getQuote(s.ticker);
+  const [q] = await Promise.all([getQuote(s.ticker), ensureLW().catch(()=>{})]);
   if(req !== qpReq) return;
   holder.innerHTML = '';
   renderProfile(q, prof);
@@ -3895,15 +3936,21 @@ function closeModal(){
 }
 
 let modalNewsRequestId = 0;
-function loadModalNews(s){
+async function loadModalNews(s){
   const listEl = document.getElementById('modalNewsList');
+  if(!s.news){
+    const req = ++modalNewsRequestId;
+    listEl.innerHTML = '<li class="dim-note">Loading headlines…</li>';
+    await loadExtras();
+    if(req !== modalNewsRequestId || modalTicker !== s.ticker) return;
+  }
   const articles = newsFromRow(s);
   if(!articles.length){ listEl.innerHTML = `<li class="dim-note">No headlines for ${s.ticker} in this snapshot.</li>`; return; }
   listEl.innerHTML = articles.map(a=>{
     const safeLink = a.link && a.link.startsWith('http') ? a.link : '#';
     const d = a.date ? new Date(a.date) : null;
     const when = d ? d.toLocaleDateString('en-US',{month:'short',day:'2-digit'})+' '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}) : '';
-    return `<li><span class="qn-t">${when}</span><a href="${safeLink}" target="_blank" rel="noopener">${a.title}</a> <span class="qn-s">(${a.publisher||''})</span></li>`;
+    return `<li><span class="qn-t">${when}</span><a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener">${escapeHtml(a.title)}</a> <span class="qn-s">(${escapeHtml(a.publisher||'')})</span></li>`;
   }).join('');
 }
 
@@ -4003,7 +4050,7 @@ const INDEX_SYMBOLS = {
 const _idxCharts = {};
 
 async function loadIndexCard(id, sym, label){
-  const m = await getMarkets();
+  const [m] = await Promise.all([getMarkets(), ensureLW().catch(()=>{})]);
   const t = (m.indices||[]).find(x=>x.id===id);
   const card = document.getElementById(id);
   if(!card || !t) return;
@@ -4106,7 +4153,7 @@ async function loadHome(){
     const nd = await getNewsData();
     const item = ((nd.market||{}).main||[])[0];
     if(item) document.getElementById('homeHeadlineText').innerHTML=
-      `<a href="${item.link}" target="_blank" style="color:var(--accent);text-decoration:none">${item.title}</a>`;
+      `<a href="${escapeHtml(safeUrl(item.link))}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none">${escapeHtml(item.title)}</a>`;
   }catch(e){}
 }
 
@@ -4155,7 +4202,7 @@ const SRC_COLORS=['#4f8cff','#26a65b','#ef5350','#ffc107','#ab47bc','#26c6da','#
 function srcIcon(publisher){
   const l=(publisher||'?')[0].toUpperCase();
   const idx=l.charCodeAt(0)%SRC_COLORS.length;
-  return `<div class="news-src-icon" style="background:${SRC_COLORS[idx]}">${l}</div>`;
+  return `<div class="news-src-icon" style="background:${SRC_COLORS[idx]}" aria-hidden="true">${escapeHtml(l)}</div>`;
 }
 
 function fmtNewsTime(dateStr){
@@ -4192,7 +4239,7 @@ function renderArticles(articles, colId='newsMainCol', append=false){
     return `<li class="news-item">
       <span class="news-time">${t}</span>
       ${srcIcon(a.publisher)}
-      <span class="news-headline" onclick="window.open('${safeLink}','_blank')">${a.title}</span>
+      <a class="news-headline" href="${escapeHtml(safeLink)}" target="_blank" rel="noopener">${escapeHtml(a.title)}</a>
     </li>`;
   }).join('');
   if(append) col.insertAdjacentHTML('beforeend', html);
@@ -4216,7 +4263,7 @@ async function searchNews(){
   if(!q){ loadNews(); return; }
   document.querySelectorAll('.news-tab').forEach(t=>t.classList.remove('active'));
   document.getElementById('newsMainTitle').textContent = `Results for "${q}"`;
-  const nd = await getNewsData();
+  const [nd] = await Promise.all([getNewsData(), loadExtras()]);
   const pool = [...Object.values(nd).flatMap(t=>[...(t.main||[]),...(t.blogs||[])]), ...stockData.flatMap(newsFromRow)];
   const seen = new Set();
   const all = pool.filter(a=>{ const k=a.title.toLowerCase(); if(seen.has(k)) return false; seen.add(k);
@@ -4260,6 +4307,7 @@ let lwChartInst = null;
 let lwCandleSeries = null;
 let lwVolSeries = null;
 async function loadChart(){
+  try{ await ensureLW(); }catch(e){ document.getElementById('lwChart') && (document.getElementById('lwChart').innerHTML = '<div class="news-loading">Chart library unavailable. Please refresh.</div>'); return; }
   const rawT = (document.getElementById('chartTickerInput').value||'AAPL').trim();
   const ticker = stockData.some(s=>s.ticker===rawT.toUpperCase()) ? rawT.toUpperCase() : ((suggestTickers(rawT,1)[0]||{}).ticker || rawT.toUpperCase());
   document.getElementById('chartTickerInput').value = ticker;
@@ -4350,8 +4398,10 @@ function aggregateGroups(){
 // ---------- INSIDER TRADING ----------
 // Flattens each ticker's insiderTransactions (from data/screener.json, sourced from
 // yfinance's real SEC Form 4 filings — no synthesized rows) into one feed sorted by date.
-function renderInsider(){
+async function renderInsider(){
   const body = document.getElementById('insiderBody');
+  if(!extrasLoaded) body.innerHTML = '<tr><td colspan="7" class="news-loading">Loading insider trades…</td></tr>';
+  await loadExtras();
   const rows = [];
   stockData.forEach(s=>{
     (s.insiderTransactions||[]).forEach(tx=> rows.push({...tx, ticker:s.ticker}));
@@ -4706,8 +4756,11 @@ function dataFreshness(asOf, now){
 async function loadSnapshot(){
   const banner = document.getElementById('dataBanner');
   try{
+    // screener-lite.json = every field except the news and insider lists (about half the download);
+    // those come from screener-extra.json when first needed (loadExtras). The full file is the fallback.
+    const getRows = (f)=> fetch(f, {cache:'no-cache'}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); });
     const [rows, meta] = await Promise.all([
-      fetch('data/screener.json', {cache:'no-cache'}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }),
+      getRows('data/screener-lite.json').catch(()=>{ extrasLoaded = Promise.resolve(); return getRows('data/screener.json'); }),
       fetch('data/meta.json', {cache:'no-cache'}).then(r=>r.ok ? r.json() : null).catch(()=>null),
     ]);
     stockData = (rows||[]).filter(s=> s && s.price);
