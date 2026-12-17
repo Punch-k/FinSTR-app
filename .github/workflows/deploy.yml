@@ -48,6 +48,18 @@ jobs:
           FINSTR_FORCE: ${{ github.event_name == 'push' || inputs.force == true }}
         run: python3 pipeline/freshness.py
 
+      # Free Supabase projects are paused after about a week without requests, which takes sign-in and sync
+      # offline (Dec 2026). One read every hour keeps the project active. The key is the public browser key
+      # already in index.html; row-level security returns no rows to it. Never fails the run.
+      - name: Keep the sign-in service active
+        continue-on-error: true
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" -m 20 \
+            "https://qfepedbeyeefhmxqfpis.supabase.co/rest/v1/portfolios?select=user_id&limit=1" \
+            -H "apikey: sb_publishable_2QGOK7TcD4p_Y0u9A6TCQg_EINWDhHr" || true)
+          echo "Supabase answered HTTP $code"
+          if [ "$code" != "200" ]; then echo "::warning::Sign-in service (Supabase) is not answering (HTTP $code). It may be paused: restore it in the Supabase dashboard."; fi
+
   build:
     needs: gate
     if: needs.gate.outputs.due == 'true'
