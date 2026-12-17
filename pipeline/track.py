@@ -21,10 +21,11 @@ import urllib.request
 import pandas as pd
 
 METHOD = ("Each trading day FinSTR saves which S&P 500 stocks are in the top fifth (signal 80+) and the bottom fifth "
-          "(below 20). Each list is held equal-weight from that day's close to the next trading day's close and compared "
-          "with all S&P 500 stocks equal-weight. Picks are saved before the returns they are measured on, so the record "
-          "cannot be fitted after the fact. Price returns, before costs and dividends; weeks of data are mostly noise.")
-
+          "(below 20), before their returns happen. Headline: the first list saved in each calendar month is held "
+          "equal-weight (buy and hold) until the first list of the next month, matching the monthly rhythm of the "
+          "backtest and Autopilot, and compared with all S&P 500 stocks equal-weight. A second check holds every daily "
+          "list for 21 trading days. Price returns, before costs and dividends; a few months of data are mostly noise.")
+HOLD = 21   # trading days for the rolling check
 
 def _isnum(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
@@ -67,46 +68,92 @@ def update(prev, rows, hist, day, provisional=False):
     if top and bottom:
         snaps[day] = {"date": day, "top": top, "bottom": bottom}
     snaps = [snaps[d] for d in sorted(snaps)]
-    series, stats = evaluate(snaps, hist, [r["ticker"] for r in rows])
+    series, stats, months = evaluate(snaps, hist, [r["ticker"] for r in rows])
     if stats is not None:
         stats["provisional"] = bool(provisional and series and series[-1]["d"] == day)
-    return {"version": 1, "started": snaps[0]["date"] if snaps else day, "updated": day, "method": METHOD,
-            "stats": stats, "series": series, "snapshots": snaps}
+    return {"version": 2, "started": snaps[0]["date"] if snaps else day, "updated": day, "method": METHOD,
+            "methodChanges": [{"date": "2026-12-17", "note": "Headline changed from a daily to a monthly hold; Value now "
+                               "ranks yields, Quality uses net debt/EBITDA, Low Risk uses 6-month volatility and the "
+                               "worst 12-month drawdown. Lists saved before this date used the earlier factors."}],
+            "stats": stats, "months": months, "series": series, "snapshots": snaps}
+
+
+def cohorts(snaps):
+    """The first saved list of each calendar month."""
+    out, seen = [], set()
+    for sn in snaps:
+        m = sn["date"][:7]
+        if m not in seen:
+            seen.add(m)
+            out.append(sn)
+    return out
+
+
+def _basket(px, a, b, names):
+    """Equal-weight buy-and-hold return path of names from row a (exclusive) to row b (inclusive)."""
+    cols = [t for t in names if t in px.columns]
+    if not cols:
+        return None
+    base = px.iloc[a][cols]
+    rel = px.iloc[a + 1: b + 1][cols].div(base).ffill()
+    rel = rel.loc[:, base.notna()]
+    return rel.mean(axis=1) if rel.shape[1] else None
 
 
 def evaluate(snaps, hist, tickers):
     if not snaps:
-        return [], None
+        return [], None, []
     start = snaps[0]["date"]
     px = pd.DataFrame({t: hist[t]["Close"] for t in tickers if t in hist}).sort_index()
     px = px[px.index >= pd.Timestamp(start)]
-    vals = {"top": 100.0, "bottom": 100.0, "universe": 100.0}
     if px.empty:
-        return [], {"days": 0, "snapshots": len(snaps)}
-    series = [{"d": px.index[0].strftime("%Y-%m-%d"), **vals}]
-    ret = px.pct_change()
-    days = wins = 0
-    k = -1
-    for i in range(1, len(px)):
-        prev_day = px.index[i - 1].strftime("%Y-%m-%d")
-        while k + 1 < len(snaps) and snaps[k + 1]["date"] <= prev_day:
-            k += 1
-        if k < 0:
+        return [], {"days": 0, "snapshots": len(snaps), "cohorts": 0}, []
+    dates = [d.strftime("%Y-%m-%d") for d in px.index]
+    pos = lambda d: max((i for i, x in enumerate(dates) if x <= d), default=None)
+    universe = list(px.columns)
+
+    # headline: monthly cohorts, chained
+    coh = cohorts(snaps)
+    vals = {"top": 100.0, "bottom": 100.0, "universe": 100.0}
+    series = [{"d": dates[pos(coh[0]["date"]) or 0], **vals}]
+    months, days = [], 0
+    for n, c in enumerate(coh):
+        a = pos(c["date"])
+        b = pos(coh[n + 1]["date"]) if n + 1 < len(coh) else len(dates) - 1
+        if a is None or b is None or b <= a:
             continue
-        row = ret.iloc[i]
-        r_top = float(row.reindex(snaps[k]["top"]).mean())
-        r_bot = float(row.reindex(snaps[k]["bottom"]).mean())
-        r_all = float(row.mean())
-        if any(pd.isna(x) for x in (r_top, r_bot, r_all)):
+        paths = {"top": _basket(px, a, b, c["top"]), "bottom": _basket(px, a, b, c["bottom"]),
+                 "universe": _basket(px, a, b, universe)}
+        if any(p is None for p in paths.values()):
             continue
-        vals["top"] *= 1 + r_top
-        vals["bottom"] *= 1 + r_bot
-        vals["universe"] *= 1 + r_all
-        days += 1
-        wins += int(r_top > r_all)
-        series.append({"d": px.index[i].strftime("%Y-%m-%d"), **{k2: round(v, 3) for k2, v in vals.items()}})
-    stats = {"days": days, "snapshots": len(snaps),
+        base = dict(vals)
+        for i in range(b - a):
+            pt = {k: round(base[k] * float(paths[k].iloc[i]), 3) for k in vals}
+            series.append({"d": dates[a + 1 + i], **pt})
+        vals = {k: base[k] * float(paths[k].iloc[-1]) for k in vals}
+        r = {k: round((float(paths[k].iloc[-1]) - 1) * 100, 2) for k in vals}
+        months.append({"start": dates[a], "end": dates[b], "complete": n + 1 < len(coh), **r})
+        days += b - a
+
+    # second check: every daily list held HOLD trading days (only lists whose holding period has ended)
+    roll = []
+    for sn in snaps:
+        a = pos(sn["date"])
+        if a is None or a + HOLD >= len(dates):
+            continue
+        b = a + HOLD
+        p = {k: _basket(px, a, b, names) for k, names in (("top", sn["top"]), ("bottom", sn["bottom"]), ("universe", universe))}
+        if all(v is not None for v in p.values()):
+            roll.append({k: (float(v.iloc[-1]) - 1) * 100 for k, v in p.items()})
+
+    done = [m for m in months if m["complete"]]
+    stats = {"days": days, "snapshots": len(snaps), "cohorts": len(months), "completeMonths": len(done),
              "cumTop": round(vals["top"] - 100, 2), "cumBottom": round(vals["bottom"] - 100, 2),
              "cumUniverse": round(vals["universe"] - 100, 2),
-             "hitRate": round(wins / days * 100, 1) if days else None}
-    return series, stats
+             "hitRate": round(sum(m["top"] > m["universe"] for m in done) / len(done) * 100, 1) if done else None,
+             "rolling": {"hold": HOLD, "lists": len(roll),
+                         "avgTop": round(sum(r["top"] for r in roll) / len(roll), 2) if roll else None,
+                         "avgBottom": round(sum(r["bottom"] for r in roll) / len(roll), 2) if roll else None,
+                         "avgUniverse": round(sum(r["universe"] for r in roll) / len(roll), 2) if roll else None,
+                         "hitRate": round(sum(r["top"] > r["universe"] for r in roll) / len(roll) * 100, 1) if roll else None}}
+    return series, stats, months

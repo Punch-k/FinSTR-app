@@ -48,6 +48,7 @@ import context  # noqa: E402  (pipeline/context.py: session pace, why-it-moved)
 import track  # noqa: E402  (pipeline/track.py: live signal record)
 import ticks  # noqa: E402  (pipeline/ticks.py: paper-trading app price files)
 import events_calendar  # noqa: E402  (pipeline/events_calendar.py: earnings + economic calendar)
+import archive  # noqa: E402  (pipeline/archive.py: point-in-time factor history)
 import validate  # noqa: E402  (pipeline/validate.py: screener split for the site's first load, pre-publish check)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -56,6 +57,7 @@ QUOTE_DIR = os.path.join(DATA, "quote")
 UNIVERSE = os.path.join(ROOT, "pipeline", "universe.csv")
 PREVIOUS_URL = os.environ.get("FINSTR_PREVIOUS_URL", "")  # live site, for keep-last-good in CI
 TRACK_CACHE = os.environ.get("FINSTR_TRACK_CACHE", os.path.join(DATA, "track.json"))  # backup copy of the live record
+ARCHIVE_CACHE = os.environ.get("FINSTR_ARCHIVE_CACHE", "")  # backup copy of data/history
 NOW_ET = context.et_now()   # one clock for the whole run (volume pace, move context)
 
 WORKERS = 6
@@ -238,6 +240,9 @@ def technicals(h):
     ret = c.pct_change().dropna()
     t["volW"] = num(ret.tail(5).std() * 100) if len(ret) >= 5 else None     # daily stdev, %
     t["volM"] = num(ret.tail(21).std() * 100) if len(ret) >= 21 else None
+    t["volH"] = num(ret.tail(126).std() * 100) if len(ret) >= 126 else None   # 6-month daily stdev, % (Low Risk)
+    cy = c.dropna().tail(252)
+    t["maxDD12"] = num(float((cy / cy.cummax() - 1).min()) * 100) if len(cy) >= 126 else None   # worst 12-month drawdown, %
     tr = pd.concat([hi - lo, (hi - c.shift()).abs(), (lo - c.shift()).abs()], axis=1).max(axis=1)
     t["atr"] = num(tr.tail(14).mean())
     t["avgVol3m"] = num(v.iloc[:-1].tail(63).mean(), 0)          # completed days only
@@ -706,6 +711,8 @@ def main():
         rec = track.update(track_prev, rows, hist, day, provisional=pace_now < 1)
         with open(os.path.join(DATA, "track.json"), "w", encoding="utf-8") as f:
             json.dump(rec, f, separators=(",", ":"))
+        meta = archive.run(rows, DATA, day, PREVIOUS_URL or None, ARCHIVE_CACHE or None, UA)
+        print(f"archive: {meta['daysThisYear']} trading days in {meta['files'][-1]}")
     with open(os.path.join(DATA, "signals.json"), "w", encoding="utf-8") as f:
         json.dump({"asOf": int(time.time()), "weights": signals.WEIGHTS, "distribution": dist, "backtest": bt}, f, separators=(",", ":"))
 

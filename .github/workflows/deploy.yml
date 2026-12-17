@@ -1,7 +1,9 @@
 # Builds the market snapshot and publishes the site to GitHub Pages.
 #
 # The data is generated fresh on every run and deployed as a Pages artifact, so it is
-# never committed to the repository (no data commits, no repo growth).
+# never committed to the repository (no data commits, no repo growth). The two records that must
+# outlive a run (data/track.json and the point-in-time archive in data/history/) are carried forward
+# from the live site, with an Actions-cache copy as backup.
 # Requires: Settings > Pages > Build and deployment > Source = "GitHub Actions".
 
 name: Build and deploy FinSTR
@@ -85,6 +87,7 @@ jobs:
       - name: Fetch market data (S&P 500, markets, news)
         env:
           FINSTR_TRACK_CACHE: .track-cache/track.json
+          FINSTR_ARCHIVE_CACHE: .track-cache/history
           # keep-last-good: tickers that fail this run reuse the currently published values
           FINSTR_PREVIOUS_URL: ${{ env.FINSTR_SITE }}
         run: python pipeline/fetch.py
@@ -95,8 +98,11 @@ jobs:
       - name: Smoke-test the paper-trading app on the new data
         run: node tools/app_smoke.js
 
-      - name: Keep a backup copy of the live signal record
-        run: mkdir -p .track-cache && cp data/track.json .track-cache/track.json
+      - name: Keep a backup copy of the live signal record and the factor archive
+        run: |
+          mkdir -p .track-cache/history
+          cp data/track.json .track-cache/track.json
+          cp data/history/* .track-cache/history/
 
       - name: Save the backup copy
         uses: actions/cache/save@v4

@@ -8,11 +8,18 @@ with banks, not with software companies):
     trend      price vs 50- and 200-day averages, 50-day vs 200-day
     momentum   12-month return excluding the last month, 6-month return
     value      earnings yield, free-cash-flow yield, EBITDA/EV        (sector-relative)
-    quality    ROE, gross margin, operating margin, low debt/equity     (sector-relative)
+    quality    ROE, gross margin, operating margin, low net debt/EBITDA (sector-relative)
     growth     next-year EPS growth, sales growth, EPS surprise, net analyst upgrades
-    risk       low volatility, small drawdown from the 52-week high     (higher = calmer)
+    risk       low 6-month volatility, small worst drawdown over 12 months   (higher = calmer)
+
+Value is ranked on yields (E/P, FCF/P, EBITDA/EV), not multiples, so a loss or negative cash flow
+ranks below every profitable company instead of dropping out. Only a figure that is not reported
+counts as missing. Leverage uses net debt / EBITDA rather than debt/equity, because buybacks push
+many healthy companies' book equity below zero, where debt/equity is meaningless.
 
 The composite FinSTR Signal is a weighted average of whichever factors a stock has data for.
+Built for a holding period of about one month to six months: the backtest and the live record
+both hold each list for a month.
 
 Backtest: only the price-based factors (trend, momentum, risk) can be rebuilt at
 past dates from price history alone, so the backtest tests that price composite.
@@ -54,15 +61,33 @@ def label(score):
     return LABELS[-1][1]
 
 
+def factor_inputs(rows):
+    """The raw, comparable inputs behind Value and Quality (one row per stock, same order as rows).
+
+    ey        trailing EPS / price           (negative for a loss)
+    fcfy      free cash flow / market cap    (negative when cash flow is negative)
+    ebitdaEv  EBITDA / enterprise value      (missing when EV is not positive)
+    netDebtEbitda  (debt - cash) / EBITDA; net cash ranks best; positive net debt with
+                   EBITDA at or below zero ranks worst
+    """
+    df = pd.DataFrame(rows)
+    num = lambda c: pd.to_numeric(df[c], errors="coerce") if c in df.columns else pd.Series(np.nan, index=df.index)
+    price, ev, ebitda = num("price"), num("ev"), num("ebitda")
+    df["ey"] = num("eps") / price.where(price > 0)
+    df["fcfy"] = num("fcf") / num("marketCapRaw").where(num("marketCapRaw") > 0)
+    df["ebitdaEv"] = ebitda / ev.where(ev > 0)
+    nd = num("debt") - num("cash").fillna(0)
+    lev = nd / ebitda.where(ebitda > 0)
+    lev = lev.mask(ebitda.notna() & (ebitda <= 0) & (nd > 0), np.inf)
+    lev = lev.mask(ebitda.notna() & (ebitda <= 0) & (nd <= 0), 0.0)
+    df["netDebtEbitda"] = lev
+    return df
+
+
 def score_rows(rows, deep_by_ticker):
     """Adds factor scores, composite signal, label and plain-English reasons to each row (in place)."""
-    df = pd.DataFrame(rows)
-    num = lambda c: pd.to_numeric(df.get(c), errors="coerce")
-    ey = 1 / num("pe").where(num("pe") > 0)
-    fcfy = 1 / num("pfcf").where(num("pfcf") > 0)
-    ebitda_ev = 1 / num("evEbitda").where(num("evEbitda") > 0)
-    df["_ey"], df["_fcfy"], df["_ebitdaev"] = ey, fcfy, ebitda_ev
-    df["_deq"] = num("debtEq")
+    df = factor_inputs(rows)
+    num = lambda c: pd.to_numeric(df[c], errors="coerce") if c in df.columns else pd.Series(np.nan, index=df.index)
     ups = []
     for t in df["ticker"]:
         r = ((deep_by_ticker.get(t) or {}).get("ratings")) or []
@@ -75,13 +100,13 @@ def score_rows(rows, deep_by_ticker):
     f["trend"] = _blend([_pct_rank(num("vsSma50")), _pct_rank(num("vsSma200")),
                          _pct_rank(num("sma50") / num("sma200"))])
     f["momentum"] = _blend([_pct_rank(mom12_1), _pct_rank(num("perfH"))])
-    f["value"] = _blend([_sector_rank(df, "_ey"), _sector_rank(df, "_fcfy"), _sector_rank(df, "_ebitdaev")])
+    f["value"] = _blend([_sector_rank(df, "ey"), _sector_rank(df, "fcfy"), _sector_rank(df, "ebitdaEv")])
     df["_roe"], df["_gm"], df["_om"] = num("roe"), num("grossMargin"), num("operMargin")
     f["quality"] = _blend([_sector_rank(df, "_roe"), _sector_rank(df, "_gm"), _sector_rank(df, "_om"),
-                           _sector_rank(df, "_deq", higher_better=False)])
+                           _sector_rank(df, "netDebtEbitda", higher_better=False)])
     f["growth"] = _blend([_pct_rank(num("epsNextYGrowth")), _pct_rank(num("salesGrowthQ")),
                           _pct_rank(num("epsSurprise")), _pct_rank(df["_netUps"])])
-    f["risk"] = _blend([_pct_rank(num("volM"), higher_better=False), _pct_rank(num("fromHigh52"))])
+    f["risk"] = _blend([_pct_rank(num("volH"), higher_better=False), _pct_rank(num("maxDD12"))])
 
     fac = pd.DataFrame(f)
     w = pd.Series(WEIGHTS)
@@ -115,8 +140,10 @@ def reasons(r, sc):
             out.append(f"Top-fifth momentum: {py:+.1f}% over 12 months")
         elif m <= 20:
             out.append(f"Bottom-fifth momentum: {py:+.1f}% over 12 months")
-    v, pe = sc.get("value"), g("pe")
-    if v is not None and pe:
+    v, pe, eps = sc.get("value"), g("pe"), g("eps")
+    if eps is not None and eps < 0:
+        out.append(f"Loss-making: trailing EPS {eps:.2f}")
+    elif v is not None and pe:
         if v >= 80:
             out.append(f"Cheap for its sector (P/E {pe:.1f})")
         elif v <= 20:
@@ -151,8 +178,9 @@ def _price_factors(closes, t):
     sma50, sma200 = c.tail(50).mean(), c.tail(200).mean()
     trend = pd.concat([_pct_rank(last / sma50), _pct_rank(last / sma200), _pct_rank(sma50 / sma200)], axis=1).mean(axis=1)
     mom = pd.concat([_pct_rank(c.iloc[-22] / c.iloc[-253] - 1), _pct_rank(last / c.iloc[-127] - 1)], axis=1).mean(axis=1)
-    rets = c.pct_change().tail(21)
-    risk = pd.concat([_pct_rank(rets.std(), False), _pct_rank(last / c.tail(252).max() - 1)], axis=1).mean(axis=1)
+    rets = c.pct_change().tail(126)
+    cy = c.tail(252)
+    risk = pd.concat([_pct_rank(rets.std(), False), _pct_rank((cy / cy.cummax() - 1).min())], axis=1).mean(axis=1)
     w = {k: WEIGHTS[k] for k in ("trend", "momentum", "risk")}
     comp = (trend * w["trend"] + mom * w["momentum"] + risk * w["risk"]) / sum(w.values())
     return {"composite": comp, "trend": trend, "momentum": mom, "risk": risk}

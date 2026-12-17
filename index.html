@@ -932,16 +932,25 @@
   .sg-legend i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle;}
   .sg-weights > div{display:grid;grid-template-columns:80px 1fr 40px;align-items:center;gap:8px;font-size:12px;margin:3px 0;}
   .sg-weights .fbar{width:100%;}
+  .sg-weights input[type=range]{width:100%;accent-color:var(--accent);margin:0;}
+  .sg-presets{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;}
+  .sg-presets button{background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:14px;padding:5px 11px;font-size:12px;cursor:pointer;}
+  .sg-presets button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .sg-banner{font-size:12px;line-height:1.45;border:1px solid var(--accent);border-radius:6px;padding:6px 9px;margin:0 0 8px;}
+  .sg-mix{margin:-2px 0 6px;}
+  .sg-sec{display:inline-block;font-size:10.5px;border:1px solid var(--border);border-radius:9px;padding:1px 7px;color:var(--dim);white-space:nowrap;}
+  .sg-drv{font-size:11.5px;color:var(--dim);white-space:nowrap;}
+  #lvMonths{margin:6px 0;font-size:12px;}
   .sg-defs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 16px;font-size:12.5px;line-height:1.5;}
   .sg-defs b{display:block;}
-  .sg-list td:nth-child(4){max-width:320px;overflow:hidden;text-overflow:ellipsis;}
+  .sg-list td:nth-child(6){max-width:300px;overflow:hidden;text-overflow:ellipsis;}
   @media (max-width: 900px){
     .q-signal{grid-template-columns:1fr;}
     .qs-factors{grid-template-columns:repeat(2,1fr);}
     .sg-grid{grid-template-columns:1fr;}
     .sg-stats{grid-template-columns:repeat(2,1fr);}
     .sg-defs{grid-template-columns:1fr;}
-    .sg-list td:nth-child(4){display:none;}
+    .sg-list td:nth-child(4), .sg-list td:nth-child(6){display:none;}
   }
 
   /* ───────── Portfolio ───────── */
@@ -1366,26 +1375,29 @@
   <div id="signalsSection" style="display:none;">
     <div class="sg-intro">
       <h2>FinSTR Signals</h2>
-      <p>Every S&amp;P 500 company is scored 0–100 on six factors and ranked against the rest of the index. The signal is a <b>percentile</b>: 85 means stronger than 85% of the S&amp;P 500 on these factors. Below is how the price-based factors actually performed, month by month. Signals are educational, not investment advice.</p>
+      <p>Every S&amp;P 500 company is scored 0–100 on six factors and ranked against the rest of the index. The signal is a <b>percentile</b>: 85 means stronger than 85% of the S&amp;P 500 on these factors. It is built for holding about one to six months, so the backtest and the live record hold each list for a month. Below is how the price-based factors actually performed, month by month. Signals are educational, not investment advice.</p>
     </div>
     <div class="sg-grid">
-      <div class="sg-card" id="lvCard"><h3>Live record <span class="dim-note" id="lvPeriod"></span></h3><div class="dim-note" id="lvIntro"></div><div id="lvStats" class="sg-stats"></div><div id="lvChart" class="sg-chart"></div><div class="dim-note" id="lvMethod"></div></div>
+      <div class="sg-card" id="lvCard"><h3>Live record <span class="dim-note" id="lvPeriod"></span></h3><div class="dim-note" id="lvIntro"></div><div id="lvStats" class="sg-stats"></div><div id="lvChart" class="sg-chart"></div><div class="q-table-wrap"><table class="q-table" id="lvMonths"></table></div><div class="dim-note" id="lvMethod"></div></div>
       <div class="sg-card"><h3>Backtest <span class="dim-note" id="sgPeriod"></span></h3><div id="sgStats" class="sg-stats"></div><div id="sgChart" class="sg-chart"></div><div class="dim-note" id="sgMethod"></div></div>
       <div class="sg-card"><h3>Factor scorecard</h3><div class="q-table-wrap"><table class="q-table" id="sgFactors"></table></div>
-        <h3 style="margin-top:14px;">Factor weights</h3><div id="sgWeights" class="sg-weights"></div></div>
+        <h3 style="margin-top:14px;">Factor weights</h3>
+        <div class="sg-presets" id="sgPresets" role="group" aria-label="Weight presets"></div>
+        <div id="sgWeights" class="sg-weights"></div>
+        <div class="dim-note" id="sgWeightsNote"></div></div>
     </div>
     <div class="sg-grid">
-      <div class="sg-card"><h3>Strongest signals</h3><div class="q-table-wrap"><table class="q-table sg-list" id="sgTop"></table></div></div>
-      <div class="sg-card"><h3>Weakest signals</h3><div class="q-table-wrap"><table class="q-table sg-list" id="sgBottom"></table></div></div>
+      <div class="sg-card"><h3>Strongest signals</h3><div class="sg-banner" id="sgBanner" hidden></div><div class="dim-note sg-mix" id="sgTopMix"></div><div class="q-table-wrap"><table class="q-table sg-list" id="sgTop"></table></div></div>
+      <div class="sg-card"><h3>Weakest signals</h3><div class="dim-note sg-mix" id="sgBottomMix"></div><div class="q-table-wrap"><table class="q-table sg-list" id="sgBottom"></table></div></div>
     </div>
     <div class="sg-card"><h3>What each factor measures</h3>
       <div class="sg-defs">
         <div><b>Trend</b> Price vs its 50- and 200-day averages, and the 50-day vs the 200-day.</div>
         <div><b>Momentum</b> 12-month return excluding the latest month, plus 6-month return.</div>
-        <div><b>Value</b> Earnings yield, free-cash-flow yield and EBITDA/EV, ranked within the sector.</div>
-        <div><b>Quality</b> ROE, gross and operating margin, and low debt/equity, ranked within the sector.</div>
+        <div><b>Value</b> Earnings yield, free-cash-flow yield and EBITDA/EV, ranked within the sector. A loss ranks below every profitable company.</div>
+        <div><b>Quality</b> ROE, gross and operating margin, and low net debt/EBITDA, ranked within the sector.</div>
         <div><b>Growth</b> Analysts' next-year EPS growth, sales growth, last earnings surprise and net upgrades in 90 days.</div>
-        <div><b>Low Risk</b> Low 1-month volatility and a small drawdown from the 52-week high.</div>
+        <div><b>Low Risk</b> Low 6-month volatility and a small worst drawdown over the last 12 months.</div>
       </div>
     </div>
   </div>
@@ -1619,7 +1631,7 @@
       <li>The FinSTR Signal ranks every stock 0-100 against the S&amp;P 500 on six factors (trend, momentum, value, quality, growth, low risk). Its price-based factors are backtested monthly and the results, good or bad, are on the Signals page. It is not investment advice.</li>
       <li>Relative volume is pace-adjusted during the session: today's volume so far is compared with the share of a normal day's volume that has usually traded by that time.</li>
       <li>"Why it moved" notes (moves of 3% or more) check three things: an earnings report in the last trading day, how the stock's industry moved, and the latest headline that names the company. They describe; they do not claim a cause.</li>
-      <li>The Live record on the Signals page saves the strongest and weakest fifth every trading day and measures them afterwards, so it is out-of-sample by construction.</li>
+      <li>The Live record on the Signals page saves the strongest and weakest fifth every trading day, before their returns happen, and holds the first list of each month for a month, so it is out-of-sample by construction. A point-in-time archive of every stock's factor scores and inputs is published daily at <a href="data/history/index.json">data/history/</a>.</li>
       <li>Data refreshes several times each US trading day. It is a snapshot, not a live feed.</li>
     </ul>
     <h3>Built with</h3>
@@ -2664,15 +2676,24 @@ async function renderLiveRecord(){
     document.getElementById('lvChart').innerHTML = strongest.length ? `<div class="lv-saved"><span class="dim-note">Strongest names saved today:</span> ${strongest.map(s=>`<a href="#" onclick="openModal('${s.ticker}');return false">${s.ticker}</a>`).join(' ')}</div>` : '';
     return;
   }
-  intro.innerHTML = `Out-of-sample: picks were saved before the returns they are measured on.${st.days < 60 ? ' Fewer than 60 trading days: treat this as noise, not proof.' : ''}${st.provisional ? ' The latest day is provisional until the close.' : ''}`;
+  const done = st.completeMonths || 0, roll = st.rolling || {};
+  intro.innerHTML = `Out-of-sample: lists were saved before the returns they are measured on. Headline: the first list of each month, held for the month.${done < 6 ? ' Fewer than six complete months: treat this as noise, not proof.' : ''}${st.provisional ? ' Today is provisional until the close.' : ''}`;
+  const diff = (a,b)=> isNum(a)&&isNum(b) ? `${(a-b>=0?'+':'')}${(a-b).toFixed(2)} pts` : '-';
   document.getElementById('lvStats').innerHTML = [
     ['Top fifth', fPct(st.cumTop)], ['S&P 500 equal-weight', fPct(st.cumUniverse)], ['Bottom fifth', fPct(st.cumBottom)],
-    ['Days top beat index', isNum(st.hitRate) ? `${st.hitRate}%` : '-'], ['Top minus index', isNum(st.cumTop)&&isNum(st.cumUniverse) ? `${(st.cumTop-st.cumUniverse>=0?'+':'')}${(st.cumTop-st.cumUniverse).toFixed(2)} pts` : '-'], ['Lists saved', String(st.snapshots||0)],
+    ['Months top beat index', done ? `${Math.round(st.hitRate/100*done)} of ${done}` : 'first month open'],
+    [`${roll.hold||21}-day hold: top vs index`, roll.lists ? `${diff(roll.avgTop, roll.avgUniverse)} avg` : 'needs 21 days'],
+    ['Lists saved', String(st.snapshots||0)],
   ].map(([k,v])=>`<div><span class="dim-note">${k}</span><b>${v}</b></div>`).join('');
   const ser = ['top','universe','bottom'].map(k=> t.series.map(p=>p[k]));
   const cols = ['#26a65b','#8b94a3','#ef5350'], names = ['Top fifth','S&P 500 (equal-weight)','Bottom fifth'];
   document.getElementById('lvChart').innerHTML = growthSvg(ser, cols) +
     `<div class="sg-legend">${names.map((nm,j)=>`<span><i style="background:${cols[j]}"></i>${nm} ${fPct(ser[j][ser[j].length-1]-100)}</span>`).join('')}</div>`;
+  const months = t.months || [];
+  document.getElementById('lvMonths').innerHTML = months.length ? '<thead><tr><th>List saved</th><th>Held to</th><th class="r">Top fifth</th><th class="r">Index</th><th class="r">Bottom fifth</th></tr></thead><tbody>'+
+    months.slice().reverse().map(m=>`<tr><td>${md(m.start)}</td><td>${md(m.end)}${m.complete?'':' <span class="dim-note">(open)</span>'}</td><td class="r">${fPct(m.top)}</td><td class="r">${fPct(m.universe)}</td><td class="r">${fPct(m.bottom)}</td></tr>`).join('')+'</tbody>' : '';
+  const ch = (t.methodChanges||[]).map(c=> ` Changed ${md(c.date)}: ${c.note}`).join('');
+  document.getElementById('lvMethod').textContent = (t.method || '') + ch;
 }
 async function renderSignalsPage(){
   renderLiveRecord();
@@ -2703,12 +2724,63 @@ async function renderSignalsPage(){
   } else {
     document.getElementById('sgStats').innerHTML = '<div class="dim-note">Backtest not available in this snapshot.</div>';
   }
-  const w = _sigData.weights || {};
-  document.getElementById('sgWeights').innerHTML = FACTORS.map(([k,l])=>`<div><span>${l}</span><span class="fbar"><i class="sig-4" style="width:${(w[k]||0)*100*4}%"></i></span><b>${Math.round((w[k]||0)*100)}%</b></div>`).join('');
-  const rowsOf = list => '<tbody>'+list.map(s=>`<tr onclick="openModal('${s.ticker}')" style="cursor:pointer"><td><b class="tk">${s.ticker}</b></td><td>${s.name}</td><td>${scoreBadge(s.signal)}</td><td class="dim-note">${(s.reasons||[])[0]||''}</td></tr>`).join('')+'</tbody>';
-  const ranked = stockData.filter(s=>isNum(s.signal)).sort((a,b)=>b.signal-a.signal);
-  document.getElementById('sgTop').innerHTML = rowsOf(ranked.slice(0,12));
-  document.getElementById('sgBottom').innerHTML = rowsOf(ranked.slice(-12).reverse());
+  sgDefault = _sigData.weights || sgDefault;
+  renderWeights();
+}
+// Re-weighting happens in the browser: every stock ships its six factor scores, so a new mix is a weighted
+// average of whichever factors the stock has, ranked as a percentile across the index (the same maths as the pipeline).
+let sgDefault = {trend:.20,momentum:.20,value:.15,quality:.15,growth:.20,risk:.10}, sgW = null, sgPreset = 'default';
+const SG_PRESETS = {
+  default: ['Default', null],
+  momentum: ['Trend + Momentum', {trend:.35,momentum:.45,value:0,quality:0,growth:.10,risk:.10}],
+  value: ['Value + Quality', {trend:0,momentum:0,value:.40,quality:.40,growth:.10,risk:.10}],
+};
+const SG_SHORT = {trend:'Trend',momentum:'Mom',value:'Value',quality:'Qual',growth:'Growth',risk:'LowRisk'};
+try{ const saved = JSON.parse(localStorage.getItem('finstr.sgWeights')||'null'); if(saved && saved.w){ sgW = saved.w; sgPreset = saved.p || 'custom'; } }catch(e){}
+function sgWeights(){ return sgPreset==='default' || !sgW ? sgDefault : sgW; }
+function sgSetPreset(p){
+  sgPreset = p; sgW = p==='default' ? null : (SG_PRESETS[p] ? {...SG_PRESETS[p][1]} : (sgW || {...sgDefault}));
+  try{ localStorage.setItem('finstr.sgWeights', JSON.stringify(sgW ? {w:sgW,p} : null)); }catch(e){}
+  renderWeights();
+}
+function sgSlide(k, v){
+  sgW = {...sgWeights(), [k]: Number(v)/100}; sgPreset = 'custom';
+  try{ localStorage.setItem('finstr.sgWeights', JSON.stringify({w:sgW,p:'custom'})); }catch(e){}
+  renderWeights(k);
+}
+function sgScores(w){
+  const raw = stockData.map(s=>{
+    const f = s.factors || {}; let num = 0, den = 0;
+    for(const k in w){ if(isNum(f[k]) && w[k] > 0){ num += f[k]*w[k]; den += w[k]; } }
+    return den > 0 ? num/den : null;
+  });
+  const have = raw.map((v,i)=>[v,i]).filter(x=>x[0]!==null).sort((a,b)=>a[0]-b[0]), out = new Map(), n = have.length;
+  for(let i=0;i<n;){ let j=i; while(j+1<n && have[j+1][0]===have[i][0]) j++;
+    const pct = Math.round(((i+j)/2+1)/n*100); for(let k=i;k<=j;k++) out.set(stockData[have[k][1]].ticker, pct); i=j+1; }
+  return out;
+}
+function renderWeights(focusKey){
+  const w = sgWeights(), tot = Object.values(w).reduce((a,b)=>a+b,0) || 1, isDef = sgPreset==='default';
+  document.getElementById('sgPresets').innerHTML = [...Object.entries(SG_PRESETS).map(([k,[l]])=>[k,l]), ['custom','Custom']]
+    .map(([k,l])=>`<button type="button" aria-pressed="${sgPreset===k}" onclick="sgSetPreset('${k}')">${l}</button>`).join('');
+  document.getElementById('sgWeights').innerHTML = FACTORS.map(([k,l])=>`<div><label for="sgw-${k}">${l}</label><input type="range" id="sgw-${k}" min="0" max="50" step="5" value="${Math.round((w[k]||0)*100)}" oninput="sgSlide('${k}',this.value)" aria-valuetext="${Math.round((w[k]||0)/tot*100)}%"><b>${Math.round((w[k]||0)/tot*100)}%</b></div>`).join('');
+  if(focusKey){ const el = document.getElementById('sgw-'+focusKey); if(el) el.focus(); }
+  document.getElementById('sgWeightsNote').textContent = isDef ? 'Default weights, as used by the published signal everywhere on the site.' : 'Shares of the total. Only the lists on this page use your mix; the rest of the site keeps the default signal.';
+  const banner = document.getElementById('sgBanner');
+  banner.hidden = isDef;
+  banner.textContent = 'The backtest and the live record reflect the default weights only. The lists below are re-ranked in your browser for your mix.';
+  const score = isDef ? null : sgScores(w), sig = s => isDef ? s.signal : score.get(s.ticker);
+  const ranked = stockData.filter(s=>isNum(sig(s))).sort((a,b)=>sig(b)-sig(a));
+  const drivers = (s, best) => { const f = s.factors || {};
+    return FACTORS.map(([k])=>k).filter(k=>isNum(f[k]) && (w[k]||0) > 0).sort((a,b)=> best ? f[b]-f[a] : f[a]-f[b]).slice(0,2).map(k=>`${SG_SHORT[k]} ${f[k]}`).join(' · '); };
+  const rowsOf = (list, best) => '<tbody>'+list.map(s=>`<tr onclick="openModal('${s.ticker}')" style="cursor:pointer"><td><b class="tk">${s.ticker}</b></td><td>${escapeHtml(s.name||'')}</td><td>${scoreBadge(sig(s))}</td><td><span class="sg-sec">${escapeHtml(s.sector||'')}</span></td><td class="sg-drv">${drivers(s, best)}</td><td class="dim-note">${escapeHtml((s.reasons||[])[0]||'')}</td></tr>`).join('')+'</tbody>';
+  const mix = list => { const c = {}; list.forEach(s=> c[s.sector] = (c[s.sector]||0)+1); const top = Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
+    return top && top[1] >= 4 ? `${top[0]}: ${top[1]} of ${list.length} names` : ''; };
+  const top = ranked.slice(0,12), bottom = ranked.slice(-12).reverse();
+  document.getElementById('sgTop').innerHTML = rowsOf(top, true);
+  document.getElementById('sgBottom').innerHTML = rowsOf(bottom, false);
+  document.getElementById('sgTopMix').textContent = mix(top);
+  document.getElementById('sgBottomMix').textContent = mix(bottom);
 }
 
 // ---------- ABOUT ----------

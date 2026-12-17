@@ -10,7 +10,7 @@ These are candidate upgrades, not commitments. Each has a verdict, why, and the 
 - **Factors.** Only the three price-based factors can be rebuilt at past dates:
   - **trend:** price vs SMA50 and SMA200, and SMA50 vs SMA200
   - **momentum:** 12-1 month return and 6-month return
-  - **risk:** 21-day volatility and drawdown from the 52-week high
+  - **risk:** 6-month volatility and the worst drawdown over 12 months (changed 2026-12-17 from 21-day volatility and distance from the 52-week high)
   - This is the same logic as `_price_factors()` in `pipeline/signals.py`. The existing `backtest()` already tests the price composite (top and bottom fifth, last 12 months).
 - **Screener filters** that are price-derived also backtest point-in-time: perf, RSI, SMA distance, volatility, 52-week high/low distance, and relative volume.
 - **Fundamental filters** (P/E, margins, analyst ratings, growth) are **today's snapshot only**. Free data has no point-in-time history. These filters must be shown as "not backtestable", or run with a loud "uses today's values; results optimistic" banner. Silently using them would be look-ahead bias.

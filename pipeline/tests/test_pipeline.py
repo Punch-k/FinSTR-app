@@ -12,6 +12,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import archive  # noqa: E402
 import context  # noqa: E402
 import freshness  # noqa: E402
 import signals  # noqa: E402
@@ -34,7 +35,9 @@ def _row(t, sector, k):
             "sma200": 100, "perfY": -20 + 60 * k, "perfM": 1, "perfH": -10 + 30 * k, "pe": 40 - 30 * k,
             "pfcf": 40 - 30 * k, "evEbitda": 30 - 20 * k, "roe": 5 + 30 * k, "grossMargin": 20 + 50 * k,
             "operMargin": 5 + 30 * k, "debtEq": 3 - 2.5 * k, "epsNextYGrowth": -5 + 30 * k,
-            "salesGrowthQ": -5 + 25 * k, "epsSurprise": -5 + 15 * k, "volM": 4 - 3 * k, "fromHigh52": -40 + 38 * k}
+            "salesGrowthQ": -5 + 25 * k, "epsSurprise": -5 + 15 * k, "volM": 4 - 3 * k, "fromHigh52": -40 + 38 * k,
+            "price": 100, "eps": 2.5 + 7.5 * k, "marketCapRaw": 1e10, "fcf": 2.5e8 + 7.5e8 * k, "ev": 1e10,
+            "ebitda": 3e8 + 7e8 * k, "debt": 5e9 - 4e9 * k, "cash": 1e9, "volH": 4 - 3 * k, "maxDD12": -45 + 40 * k}
 
 
 def test_score_rows_ranks_the_best_stock_highest():
@@ -51,11 +54,32 @@ def test_score_rows_ranks_the_best_stock_highest():
 
 def test_score_rows_uses_whatever_factors_a_stock_has():
     rows = [_row(f"T{i}", "Tech", i / 4) for i in range(5)]
-    for k in ("pe", "pfcf", "evEbitda", "epsNextYGrowth", "salesGrowthQ", "epsSurprise"):
+    for k in ("eps", "fcf", "ebitda", "epsNextYGrowth", "salesGrowthQ", "epsSurprise"):
         rows[2].pop(k)
     signals.score_rows(rows, {})
     assert rows[2]["factors"]["value"] is None
     assert rows[2]["signal"] is not None
+
+
+def test_a_loss_ranks_last_on_value_instead_of_dropping_out():
+    rows = [_row(f"T{i}", "Tech", 0.5) for i in range(5)]
+    rows[0]["eps"], rows[0]["fcf"], rows[0]["ebitda"] = -3, -1e8, -1e8
+    rows[4]["eps"], rows[4]["fcf"], rows[4]["ebitda"] = 9, 9e8, 9e8
+    signals.score_rows(rows, {})
+    vals = [r["factors"]["value"] for r in rows]
+    assert vals[0] is not None and vals[0] == min(vals) and vals[4] == max(vals)
+    assert any("Loss-making" in x for x in rows[0]["reasons"])
+
+
+def test_leverage_net_cash_best_negative_ebitda_with_debt_worst():
+    base = {"ticker": "X", "price": 10, "ev": 1e9}
+    rows = [dict(base, ticker="CASH", debt=1e8, cash=5e8, ebitda=1e8),
+            dict(base, ticker="MID", debt=4e8, cash=1e8, ebitda=1e8),
+            dict(base, ticker="BAD", debt=4e8, cash=1e8, ebitda=-5e7),
+            dict(base, ticker="NA", debt=4e8, cash=1e8)]
+    lev = signals.factor_inputs(rows)["netDebtEbitda"].tolist()
+    assert lev[0] < 0 < lev[1] == pytest.approx(3.0)
+    assert lev[2] == float("inf") and np.isnan(lev[3])
 
 
 def test_weights_sum_to_one():
@@ -76,10 +100,29 @@ def test_track_measures_top_vs_bottom_vs_universe():
     rows = [{"ticker": "UP", "signal": 90}, {"ticker": "DOWN", "signal": 10}, {"ticker": "FLAT", "signal": 50}]
     rec = track.update(None, rows, hist, "2026-12-01")
     st = rec["stats"]
-    assert st["days"] == days - 1 and st["snapshots"] == 1
+    assert st["days"] == days - 1 and st["snapshots"] == 1 and st["cohorts"] == 1
     assert st["cumTop"] > st["cumUniverse"] > st["cumBottom"]
-    assert st["hitRate"] == 100.0
+    assert st["hitRate"] is None and st["completeMonths"] == 0     # the only month is still open
     assert rec["snapshots"][0] == {"date": "2026-12-01", "top": ["UP"], "bottom": ["DOWN"]}
+
+
+def test_track_holds_the_first_list_of_each_month_until_the_next():
+    idx = pd.bdate_range("2026-11-24", periods=30)          # Nov 24 .. Jan 2
+    up, down = [100 * 1.01 ** i for i in range(30)], [100 * 0.99 ** i for i in range(30)]
+    hist = {"UP": pd.DataFrame({"Close": up}, index=idx), "DOWN": pd.DataFrame({"Close": down}, index=idx),
+            "FLAT": pd.DataFrame({"Close": [100.0] * 30}, index=idx)}
+    rows = [{"ticker": "UP", "signal": 90}, {"ticker": "DOWN", "signal": 10}, {"ticker": "FLAT", "signal": 50}]
+    swap = [{"ticker": "UP", "signal": 10}, {"ticker": "DOWN", "signal": 90}, {"ticker": "FLAT", "signal": 50}]
+    rec = track.update(None, rows, hist, "2026-11-24")
+    rec = track.update(rec, swap, hist, "2026-11-25")       # same month: not a new cohort
+    rec = track.update(rec, rows, hist, "2026-12-01")
+    m = rec["months"]
+    assert [x["start"] for x in m] == ["2026-11-24", "2026-12-01"]
+    assert m[0]["end"] == "2026-12-01" and m[0]["complete"] and not m[1]["complete"]
+    assert m[0]["top"] > m[0]["universe"] > m[0]["bottom"]     # the Nov 24 list (UP on top) was held all month
+    st = rec["stats"]
+    assert st["completeMonths"] == 1 and st["hitRate"] == 100.0
+    assert st["rolling"]["lists"] == 3 and st["rolling"]["hold"] == 21   # all three lists have 21 days behind them
 
 
 def test_track_last_run_of_a_day_wins_and_history_is_kept():
@@ -167,3 +210,19 @@ def test_check_rejects_lite_out_of_step(tmp_path):
     d = _snapshot(tmp_path, _rows())
     (d / "screener-lite.json").write_text(json.dumps(validate.split_screener(_rows(502))[0]))
     assert any("row for row" in p for p in validate.check(d))
+
+
+# ---------- point-in-time archive ----------
+def test_archive_keeps_one_set_of_lines_per_day_and_round_trips(tmp_path):
+    rows = [_row(f"T{i}", "Tech", i / 4) for i in range(5)]
+    signals.score_rows(rows, {})
+    archive.run(rows, str(tmp_path), "2026-12-16", None, None, "test")
+    rows[0]["factors"]["trend"] = 1
+    meta = archive.run(rows, str(tmp_path), "2026-12-16", None, str(tmp_path / "history"), "test")   # same day again
+    meta = archive.run(rows, str(tmp_path), "2026-12-17", None, str(tmp_path / "history"), "test")
+    lines = archive.read_gz((tmp_path / "history" / "factors-2026.csv.gz").read_bytes())
+    assert len(lines) == 10 and meta["daysThisYear"] == 2
+    assert list(lines[0]) == archive.COLUMNS
+    first = [x for x in lines if x["date"] == "2026-12-16" and x["ticker"] == "T0"]
+    assert len(first) == 1 and first[0]["trend"] == "1"
+    assert float(first[0]["ey"]) == pytest.approx(0.025)

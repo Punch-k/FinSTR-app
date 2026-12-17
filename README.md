@@ -96,6 +96,7 @@ GitHub Actions, hourly on trading days
        ├─ signals.py        six-factor scores, composite signal, monthly backtest
        ├─ context.py        "why it moved" context, pace-adjusted relative volume
        ├─ track.py          live out-of-sample record (carried forward run to run)
+       ├─ archive.py        point-in-time factor archive, data/history/ (carried forward run to run)
        ├─ autopilot/sentiment.py   daily headline tone (history carried forward run to run)
        ├─ autopilot/backtest.py    5-year test of the example Autopilot rules
        └─ pages.py          503 stock pages, index, sitemap
@@ -202,6 +203,7 @@ ready-made prompt with your holdings and their data for any AI assistant.
 | `llms.txt` | Data documentation for AI agents and automation tools |
 | `.github/workflows/deploy.yml` | Build and GitHub Pages deploy; a freshness gate (`pipeline/freshness.py`) rebuilds only when a refresh slot has passed |
 | `.github/workflows/digest.yml` | Self-hosted email digest (fork, add secrets, receive emails) |
+| `pipeline/archive.py` | Daily point-in-time archive of every stock's factor scores and inputs (`data/history/`), so Value, Quality and Growth can be backtested later |
 | `pipeline/validate.py` | Splits the screener for the site's first load and checks every new snapshot before it is published |
 | `pipeline/tests/` | Tests for the signal engine, the live record, refresh timing and the snapshot check (`python -m pytest -q pipeline/tests`) |
 | `docs/` | Roadmap, paper-app notes and scheduler notes |
