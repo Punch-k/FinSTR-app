@@ -992,6 +992,92 @@
     .pf-add input{flex:1 1 40%;width:auto;}
     .pf-nm{display:none;}
   }
+
+  /* ===== Design v2 (2026-12): one layout system for desktop and phone =====
+     Every block earns its space: the thing a visitor came for (prices, the stock list, the signal) comes first;
+     extra panels open on demand. Spacing: 8px between boxes, 31px controls, pills for choices, 8px corners. */
+  .live-clock::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dim);margin-right:6px;vertical-align:1px;}
+  .live-clock.mk-open::before{background:#26a65b;}
+  /* desktop: header in one row (brand, sections, search, account) */
+  @media (min-width:1200px){
+    .topnav{display:flex;align-items:center;gap:14px;padding:7px 14px;}
+    .topnav-bar,.topnav-body{display:contents;}
+    .brand{order:1;} .nav-links{order:2;flex-wrap:nowrap;gap:12px;margin-right:auto;}
+    .global-search{order:3;width:170px;margin:0;} .topnav-right{order:4;flex-wrap:nowrap;gap:8px;}
+    .top-links,.topnav-right .nav-ghost-btn[onclick="openAbout()"]{display:none;}
+    .bw-tag{display:none;}
+    .nav-link.active{border-bottom-width:2px;}
+  }
+  @media (min-width:1500px){ .bw-tag{display:inline;} }
+  /* phones: sections are always one tap away as a scrolling row of pills; the menu keeps account and settings */
+  @media (max-width:600px){
+    .topnav-body,.topnav-body.open{display:flex;flex-direction:column;align-items:stretch;padding:0 8px 8px;gap:8px;}
+    .nav-links{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+    .nav-links::-webkit-scrollbar{display:none;}
+    .nav-links .nav-link,.nav-links .nav-link.active,.nav-dropdown-menu .nav-link,.nav-dropdown-menu .nav-link.active{flex:none;padding:6px 11px;border:1px solid var(--border);border-radius:999px;font-size:12.5px;background:var(--panel2);}
+    .nav-links .nav-link.active,.nav-dropdown-menu .nav-link.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+    .nav-dropdown,.nav-dropdown .nav-dropdown-menu,.nav-dropdown.open .nav-dropdown-menu{display:contents;}
+    .nav-dropdown-toggle{display:none !important;}
+    .topnav-right{display:none;}
+    .topnav-body.open .topnav-right{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;padding-top:8px;}
+    .topnav-body.open .topnav-right > *{width:auto;flex:1 1 40%;}
+    .topnav-bar{padding:8px 8px 8px 12px;}
+    .app-strip{padding:6px 10px;margin:0 0 8px;} .app-strip img{width:24px;height:24px;}
+  }
+  /* Home: three index cards stay side by side on every screen; a short chart is enough for the day's shape */
+  .index-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px;}
+  .home-headline{padding:8px 12px;margin-bottom:8px;}
+  .brief{margin:0 0 8px;}
+  .brief-empty{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-style:solid;padding:7px 10px;}
+  .be-acts{margin-left:auto;display:flex;gap:6px;}
+  .be-acts button{height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-size:12px;cursor:pointer;}
+  .be-acts button:hover{border-color:var(--accent);}
+  @media (max-width:640px){
+    .index-row{grid-template-columns:repeat(3,minmax(0,1fr));}
+    .index-card{padding:8px;}
+    .idx-name{font-size:9px;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .idx-date{display:none;}
+    .idx-price{font-size:15px;}
+    .idx-chg{font-size:10.5px;margin-bottom:2px;white-space:nowrap;}
+    .idx-chart-div{height:44px;}
+    .be-acts{margin-left:0;}
+  }
+  /* Screener: the stock list first; filters and the sector chart open from the bar */
+  .scr-bar{margin:0 0 8px;}
+  .scr-bar-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .scr-bar-row select{height:31px;max-width:260px;}
+  .scr-tog{height:31px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+  .scr-tog[aria-expanded=true]{border-color:var(--accent);color:var(--accent);}
+  .scr-tog .filter-badge{position:static;margin:0;}
+  .sec-strip{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:thin;}
+  .sec-pill{flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--border);border-radius:999px;background:var(--panel);color:var(--text);font-size:12px;cursor:pointer;white-space:nowrap;}
+  .sec-pill b{font-weight:600;font-variant-numeric:tabular-nums;} .sec-pill b.up{color:var(--green,#26a65b);} .sec-pill b.down{color:var(--red,#ef5350);}
+  .sec-pill.on{border-color:var(--accent);background:var(--panel2);}
+  .sec-lab{flex:none;align-self:center;font-size:11px;}
+  .scr-closed{display:none !important;}
+  .scr-top.one{grid-template-columns:1fr;}
+  #filtersTitle{display:none;}
+  /* phone stock rows: ticker, price and move on one line, then the name, then this view's figures as label + value */
+  @media (max-width:720px){
+    .column-tabs{flex-wrap:nowrap !important;overflow-x:auto;scrollbar-width:none;}
+    .column-tabs::-webkit-scrollbar{display:none;}
+    .column-tabs .ctab{flex:none;}
+    #screenerTable tr{gap:2px 12px;padding:8px 62px 8px 10px;margin-bottom:6px;border-radius:8px;align-items:baseline;}
+    #screenerTable td{flex:0 0 auto;padding:1px 0;display:inline-flex;gap:5px;font-size:12px;justify-content:flex-start;}
+    #screenerTable td::before{margin-right:0;font-size:10.5px;}
+    #screenerTable td[data-col="ticker"]{order:-5;flex:0 0 auto;font-size:15px;padding-right:0;}
+    #screenerTable td[data-col="price"]{order:-4;margin-left:auto;font-size:14px;}
+    #screenerTable td[data-col="changePercent"]{order:-4;font-size:13px;}
+    #screenerTable td[data-col="name"]{order:-3;flex:1 1 100%;margin-top:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:none;display:block;}
+    #screenerTable td[data-col="industry"]{order:-2;flex:1 1 100%;color:var(--dim);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;font-family:inherit;}
+    #screenerTable td[data-col="industry"]::before{content:none;}
+    #screenerTable td[data-col="sector"],#screenerTable td[data-col="country"]{display:none;}
+    #screenerTable td.star-cell{top:6px;right:36px;font-size:18px;}
+    #screenerTable td.cmp-cell{top:6px;right:10px;font-size:16px;}
+    #screenerTable td svg{height:18px;}
+  }
+  @media (max-width:400px){ .gl-table th:nth-child(4),.gl-table td:nth-child(4){display:none;} .gl-panel{overflow:hidden;} }
+  @media (max-width:600px){ .scr-bar-row select{flex:1 1 100%;max-width:none;} .scr-tog{flex:1 1 0;justify-content:center;} }
 </style>
 </head>
 <body>
@@ -1042,19 +1128,15 @@
     </div>
   </div>
 
-  <a class="app-strip" href="app/" aria-label="Get the FinSTR Paper app"><img src="assets/img/finstr-icon-180.png" alt="" width="28" height="28"><span class="as-t"><b>FinSTR Paper app</b><small>Practise with $100,000 of paper money</small></span><span class="as-go">Get App</span></a>
 
   <div class="banner" id="dataBanner" style="display:none"></div>
 
   <!-- ===================== SCREENER SECTION ===================== -->
   <div id="screenerSection">
 
-    <div class="scr-top">
-      <div class="panel-box scr-pie" id="sectorPerfPanel">
-        <div class="sp-top"><div class="panel-title">Sector Performance (filtered view)</div>
-          <span class="q-seg sp-tf" id="spTf"><button data-tf="d" class="on" onclick="setSpTf('d')">Day</button><button data-tf="w" onclick="setSpTf('w')">Week</button><button data-tf="m" onclick="setSpTf('m')">Month</button><button data-tf="ytd" onclick="setSpTf('ytd')">YTD</button></span></div>
-        <div class="sp-signal">
-          <select id="signalFilter" onchange="onSignalChange()" aria-label="Signal filter">
+    <div class="scr-bar">
+      <div class="scr-bar-row">
+        <select id="signalFilter" onchange="onSignalChange()" aria-label="Signal filter">
                       <option value="none">Signal: None (all stocks)</option>
                       <option value="top_gainers">Top Gainers</option>
                       <option value="top_losers">Top Losers</option>
@@ -1075,7 +1157,15 @@
                       <option value="sig_weak">FinSTR Signal: Very Weak</option>
                       <option value="sig_turn">Strong Signal, Oversold (RSI ≤ 40)</option>
                     </select>
-        </div>
+        <button type="button" class="scr-tog" id="filtersToggleBtn" aria-expanded="false" aria-controls="filtersPanel" onclick="scrToggle('filters')">Filters</button>
+        <button type="button" class="scr-tog" id="sectorsToggleBtn" aria-expanded="false" aria-controls="sectorPerfPanel" onclick="scrToggle('sectors')">Sector Chart</button>
+      </div>
+      <div class="sec-strip" id="secStrip" role="group" aria-label="Sectors: average move, tap to filter"></div>
+    </div>
+    <div class="scr-top">
+      <div class="panel-box scr-pie" id="sectorPerfPanel">
+        <div class="sp-top"><div class="panel-title">Sector Performance (filtered view)</div>
+          <span class="q-seg sp-tf" id="spTf"><button data-tf="d" class="on" onclick="setSpTf('d')">Day</button><button data-tf="w" onclick="setSpTf('w')">Week</button><button data-tf="m" onclick="setSpTf('m')">Month</button><button data-tf="ytd" onclick="setSpTf('ytd')">YTD</button></span></div>
         <div id="sectorPerfWrap"></div>
       </div>
       <div id="filtersPanel" class="filters-panel scr-filters">
@@ -1182,6 +1272,7 @@
 
   <!-- ===================== HOME SECTION ===================== -->
   <div id="homeSection" style="display:none;">
+    <a class="app-strip" href="app/" aria-label="Get the FinSTR Paper app"><img src="assets/img/finstr-icon-180.png" alt="" width="28" height="28"><span class="as-t"><b>FinSTR Paper app</b><small>Practise with $100,000 of paper money</small></span><span class="as-go">Get App</span></a>
     <div class="home-headline" id="homeHeadline"><span>📰</span> <span id="homeHeadlineText">Loading market headline…</span></div>
     <div class="brief" id="homeBrief"></div>
     <div class="index-row">
@@ -1914,8 +2005,9 @@ function countActiveFilters(){
   return n;
 }
 function updateFilterBadge(){
+  scrApplyOpen();
   const n = countActiveFilters();
-  const btn = document.getElementById('filtersTitle') || document.getElementById('filtersToggleBtn');
+  const btn = document.getElementById('filtersToggleBtn') || document.getElementById('filtersTitle');
   if(!btn) return;
   let badge = document.getElementById('filterBadge');
   if(n>0){
@@ -2375,7 +2467,7 @@ function renderHomeBrief(){
   for(const t of watchlist) if(!picks.includes(t)) picks.push(t);
   picks = picks.map(by).filter(Boolean).slice(0,3);
   if(!picks.length){
-    el.innerHTML = `<div class="brief-empty"><b>Your brief</b> <span class="dim-note">Star a stock (☆ Watch) or add holdings on the Portfolio page, and the three you follow most show here with one plain-English line each.</span></div>`;
+    el.innerHTML = `<div class="brief-empty"><b>Your Brief</b><span class="dim-note">Follow up to three stocks for a one-line daily read.</span><span class="be-acts"><button type="button" onclick="setView('screener')">Find stocks</button><button type="button" onclick="setView('portfolio')">Add holdings</button></span></div>`;
     return;
   }
   el.innerHTML = `<div class="brief-head"><b>Your brief</b> <span class="dim-note">from your portfolio and watchlist</span></div><div class="brief-grid">` +
@@ -2809,7 +2901,12 @@ function toggleTheme(){
 }
 function updateClock(){
   const fmt = new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',month:'short',day:'2-digit',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true});
-  document.getElementById('liveClock').textContent = fmt.format(new Date()) + ' ET';
+  const now = new Date(), et = new Date(now.toLocaleString('en-US',{timeZone:'America/New_York'}));
+  const mins = et.getHours()*60 + et.getMinutes(), wk = et.getDay()>0 && et.getDay()<6, open = wk && mins >= 570 && mins < 960;
+  const el = document.getElementById('liveClock');
+  el.textContent = et.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}) + ' ET · ' + (open ? 'Market open' : 'Market closed');
+  el.title = fmt.format(now) + ' ET';
+  el.classList.toggle('mk-open', open);
 }
 
 // ---------- SHAREABLE URL ----------
@@ -3370,12 +3467,34 @@ function likedCell(s, cls){
   return `<span class="sp-lk ${cls}"><a href="#" data-tip="${tip}" onclick="event.stopPropagation();openModal('${s.ticker}');return false">${s.ticker}</a>`+
     ` <span class="${(s[f]||0)>=0?'pos':'neg'}">(${ch})</span></span>`;
 }
+// Screener bar: the stock list comes first; the filters and the sector chart open on demand (same on desktop and phone).
+const SCR_OPEN = (()=>{ try{ return JSON.parse(localStorage.getItem('finstr_scr_open')||'{}'); }catch(e){ return {}; } })();
+function scrApplyOpen(){
+  [['filters','filtersPanel','filtersToggleBtn'],['sectors','sectorPerfPanel','sectorsToggleBtn']].forEach(([k,panel,btn])=>{
+    const p = document.getElementById(panel), b = document.getElementById(btn); if(!p||!b) return;
+    p.classList.toggle('scr-closed', !SCR_OPEN[k]); b.setAttribute('aria-expanded', SCR_OPEN[k] ? 'true' : 'false');
+  });
+  const top = document.querySelector('.scr-top'); if(top) top.classList.toggle('scr-closed', !SCR_OPEN.filters && !SCR_OPEN.sectors);
+  top && top.classList.toggle('one', !!SCR_OPEN.filters !== !!SCR_OPEN.sectors);
+}
+function scrToggle(k){ SCR_OPEN[k] = !SCR_OPEN[k]; try{ localStorage.setItem('finstr_scr_open', JSON.stringify(SCR_OPEN)); }catch(e){} scrApplyOpen(); }
+function renderSectorStrip(entries, lab){
+  const el = document.getElementById('secStrip'); if(!el) return;
+  const cur = state.sector;
+  el.innerHTML = entries.map(e=>`<button type="button" class="sec-pill${cur===e.sector?' on':''}" aria-pressed="${cur===e.sector}" onclick="pickSector(${JSON.stringify(e.sector).replace(/"/g,'&quot;')})"><span>${escapeHtml(e.sector)}</span><b class="${e.avg>=0?'up':'down'}">${e.avg>=0?'+':''}${e.avg.toFixed(2)}%</b></button>`).join('')
+    + `<span class="sec-lab dim-note">${lab} avg</span>`;
+}
+function pickSector(sec){
+  const sel = document.getElementById('sectorFilter'); if(!sel) return;
+  sel.value = state.sector === sec ? 'All' : sec; onFilterChange();
+}
 function renderSectorPerf(data){
   const wrap = document.getElementById('sectorPerfWrap');
   const [f, lab] = SP_TF[spTf];
   const by = {};
   data.forEach(s=>{ const b = by[s.sector] || (by[s.sector] = {cap:0, sum:0, n:0}); b.cap += s.marketCap||0; if(isNum(s[f])){ b.sum += s[f]; b.n++; } });
   const entries = Object.entries(by).map(([sector,b])=>({sector, cap:b.cap, avg: b.n ? b.sum/b.n : 0, n:b.n})).filter(e=> e.cap>0).sort((a,b)=> b.cap-a.cap);
+  renderSectorStrip(entries, lab);
   if(!entries.length){ wrap.innerHTML = '<div class="empty-state">No data for current filters.</div>'; return; }
   const total = entries.reduce((a,e)=> a+e.cap, 0);
   const floor = {d:0.5, w:1, m:2, ytd:5}[spTf];
