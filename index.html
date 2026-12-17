@@ -1009,19 +1009,22 @@
     .nav-link.active{border-bottom-width:2px;}
   }
   @media (min-width:1500px){ .bw-tag{display:inline;} }
-  /* phones: sections are always one tap away as a scrolling row of pills; the menu keeps account and settings */
+  /* phones: sections as underlined tabs in one sideways row (as Yahoo Finance and StockAnalysis do); the investor's
+     pages (Portfolio, Signals) come right after Home and Screener; the menu keeps account and settings */
   @media (max-width:600px){
-    .topnav-body,.topnav-body.open{display:flex;flex-direction:column;align-items:stretch;padding:0 8px 8px;gap:8px;}
-    .nav-links{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
-    .nav-links::-webkit-scrollbar{display:none;}
-    .nav-links .nav-link,.nav-links .nav-link.active,.nav-dropdown-menu .nav-link,.nav-dropdown-menu .nav-link.active{flex:none;padding:6px 11px;border:1px solid var(--border);border-radius:999px;font-size:12.5px;background:var(--panel2);}
-    .nav-links .nav-link.active,.nav-dropdown-menu .nav-link.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+    .topnav-body,.topnav-body.open{display:flex;flex-direction:column;align-items:stretch;padding:0 4px;gap:0;}
+    .nav-links{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;gap:0;width:100%;min-width:0;max-width:100%;}
+    .nav-links .nav-link,.nav-links .nav-link.active,.nav-dropdown-menu .nav-link,.nav-dropdown-menu .nav-link.active{flex:none;padding:9px 10px;border:none;border-bottom:2px solid transparent;border-radius:0;font-size:13px;background:none;}
+    .nav-links .nav-link.active,.nav-dropdown-menu .nav-link.active{border-bottom-color:var(--accent);color:var(--text);font-weight:700;padding-left:10px;}
+    .nav-link[data-nav=home]{order:1}.nav-link[data-nav=screener]{order:2}.nav-link[data-nav=portfolio]{order:3}.nav-link[data-nav=signals]{order:4}
+    .nav-link[data-nav=news]{order:5}.nav-link[data-nav=heatmap]{order:6}.nav-link[data-nav=autopilot]{order:7}.nav-link[data-nav=calendar]{order:8}
+    .nav-dropdown-menu .nav-link{order:9}
     .nav-dropdown,.nav-dropdown .nav-dropdown-menu,.nav-dropdown.open .nav-dropdown-menu{display:contents;}
     .nav-dropdown-toggle{display:none !important;}
     .topnav-right{display:none;}
-    .topnav-body.open .topnav-right{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;padding-top:8px;}
+    .topnav-body.open .topnav-right{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;padding:8px 6px;border-top:1px solid var(--border);}
     .topnav-body.open .topnav-right > *{width:auto;flex:1 1 40%;}
-    .topnav-bar{padding:8px 8px 8px 12px;}
+    .topnav-bar{padding:8px 8px 4px 12px;}
     .app-strip{padding:6px 10px;margin:0 0 8px;} .app-strip img{width:24px;height:24px;}
   }
   /* Home: three index cards stay side by side on every screen; a short chart is enough for the day's shape */
@@ -1049,7 +1052,7 @@
   .scr-tog{height:31px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
   .scr-tog[aria-expanded=true]{border-color:var(--accent);color:var(--accent);}
   .scr-tog .filter-badge{position:static;margin:0;}
-  .sec-strip{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:thin;}
+  .sec-strip{display:flex;gap:6px;overflow-x:auto;margin-top:8px;}
   .sec-pill{flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--border);border-radius:999px;background:var(--panel);color:var(--text);font-size:12px;cursor:pointer;white-space:nowrap;}
   .sec-pill b{font-weight:600;font-variant-numeric:tabular-nums;} .sec-pill b.up{color:var(--green,#26a65b);} .sec-pill b.down{color:var(--red,#ef5350);}
   .sec-pill.on{border-color:var(--accent);background:var(--panel2);}
@@ -1057,26 +1060,54 @@
   .scr-closed{display:none !important;}
   .scr-top.one{grid-template-columns:1fr;}
   #filtersTitle{display:none;}
-  /* phone stock rows: ticker, price and move on one line, then the name, then this view's figures as label + value */
+  /* phone stock list: a compact table (one 40px row per stock, as StockAnalysis and Yahoo show it); the ticker column
+     stays put while the figures scroll sideways */
   @media (max-width:720px){
-    .column-tabs{flex-wrap:nowrap !important;overflow-x:auto;scrollbar-width:none;}
-    .column-tabs::-webkit-scrollbar{display:none;}
+    .column-tabs{flex-wrap:nowrap !important;overflow-x:auto;}
     .column-tabs .ctab{flex:none;}
-    #screenerTable tr{gap:2px 12px;padding:8px 62px 8px 10px;margin-bottom:6px;border-radius:8px;align-items:baseline;}
-    #screenerTable td{flex:0 0 auto;padding:1px 0;display:inline-flex;gap:5px;font-size:12px;justify-content:flex-start;}
-    #screenerTable td::before{margin-right:0;font-size:10.5px;}
-    #screenerTable td[data-col="ticker"]{order:-5;flex:0 0 auto;font-size:15px;padding-right:0;}
-    #screenerTable td[data-col="price"]{order:-4;margin-left:auto;font-size:14px;}
-    #screenerTable td[data-col="changePercent"]{order:-4;font-size:13px;}
-    #screenerTable td[data-col="name"]{order:-3;flex:1 1 100%;margin-top:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:none;display:block;}
-    #screenerTable td[data-col="industry"]{order:-2;flex:1 1 100%;color:var(--dim);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;font-family:inherit;}
-    #screenerTable td[data-col="industry"]::before{content:none;}
-    #screenerTable td[data-col="sector"],#screenerTable td[data-col="country"]{display:none;}
-    #screenerTable td.star-cell{top:6px;right:36px;font-size:18px;}
-    #screenerTable td.cmp-cell{top:6px;right:10px;font-size:16px;}
-    #screenerTable td svg{height:18px;}
+    #screenerTable{display:table;width:max-content;min-width:100%;}
+    #screenerTable thead{display:table-header-group;}
+    #screenerTable tbody{display:table-row-group;}
+    #screenerTable tr{display:table-row;border:none;padding:0;margin:0;background:none;}
+    #screenerTable tr:nth-child(even){background:color-mix(in srgb,var(--panel2) 55%,transparent);}
+    #screenerTable td,#screenerTable th{display:table-cell;padding:7px 8px;font-size:12.5px;white-space:nowrap;position:static;}
+    #screenerTable td::before{content:none !important;}
+    #screenerTable td[data-col="sector"],#screenerTable td[data-col="industry"],#screenerTable td[data-col="country"],
+    #screenerTable th[data-key="sector"],#screenerTable th[data-key="industry"],#screenerTable th[data-key="country"]{display:none;}
+    #screenerTable td[data-col="name"]{max-width:110px;overflow:hidden;text-overflow:ellipsis;color:var(--dim);}
+    #screenerTable td[data-col="ticker"],#screenerTable th[data-key="ticker"]{position:sticky;left:0;z-index:2;background:var(--panel);font-size:13px;}
+    #screenerTable td.star-cell,#screenerTable td.cmp-cell{position:static;font-size:15px;padding:7px 4px;}
+    #screenerTable td svg{height:20px;}
+    #screenerSection .panel-box{overflow-x:auto;}
   }
   @media (max-width:400px){ .gl-table th:nth-child(4),.gl-table td:nth-child(4){display:none;} .gl-panel{overflow:hidden;} }
+  /* Home lists: titled, with a link to the full list; phones show the top 8 */
+  .gl-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px;}
+  .gl-head a{font-size:11.5px;color:var(--accent);text-decoration:none;text-transform:none;letter-spacing:0;font-weight:600;}
+  .idx-chart-div{overflow:hidden;}
+  #presetSelect{height:31px;max-width:220px;}
+  .tk-sub{display:none;}
+  .q-fin{grid-template-columns:repeat(auto-fit,minmax(150px,1fr)) !important;}
+  #lvMethod summary,#sgMethod summary{cursor:pointer;color:var(--accent);font-size:12px;margin-top:4px;}
+  @media (max-width:600px){
+    #homeSection .gl-table tbody tr:nth-child(n+9){display:none;}
+    .tk-sub{display:block;font-size:10.5px;font-weight:400;color:var(--dim);max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    #screenerTable td[data-col="name"],#screenerTable th[data-key="name"],#screenerTable td.cmp-cell,#screenerTable th:nth-child(2){display:none;}
+    .q-sur-row{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+    .q-sur-row > *{min-width:0;}
+    .cal-pv-day.empty{display:none;}
+    #presetSelect{flex:1 1 100%;max-width:none;}
+    /* stock page: chart controls in one row */
+    .q-chart-bar{flex-wrap:nowrap;overflow-x:auto;gap:6px;}
+    .q-chart-bar > *{flex:none;}
+    .q-chart-bar .q-legend{order:9;}
+    /* calendar: one day under another instead of a week cut off at the edge */
+    .cal-days,.cal-pv-days{grid-template-columns:1fr !important;overflow:visible;}
+  }
+  /* sideways strips never show a scrollbar; content cut at the edge shows there is more */
+  .nav-links,.sec-strip,.column-tabs,.q-table-wrap,.groups-table-wrap,.gv-tabs,.cal-tabs,.cal-pv-days,.cal-days,.heatmap-sidebar,
+  .q-chart-bar,#insiderSection > div,#screenerSection .panel-box,.filter-tabs,.q-tabs{scrollbar-width:none;}
+  ::-webkit-scrollbar:horizontal{height:0;display:none;}
   @media (max-width:600px){ .scr-bar-row select{flex:1 1 100%;max-width:none;} .scr-tog{flex:1 1 0;justify-content:center;} }
 </style>
 </head>
@@ -1157,6 +1188,13 @@
                       <option value="sig_weak">FinSTR Signal: Very Weak</option>
                       <option value="sig_turn">Strong Signal, Oversold (RSI ≤ 40)</option>
                     </select>
+        <select id="presetSelect" aria-label="Popular screens" onchange="if(this.value) applyPreset(this.value)">
+          <option value="">Popular screens</option>
+          <option value="quality_value">Quality at a fair price</option><option value="momentum_leaders">Momentum leaders</option>
+          <option value="pullback_strong">Strong signal, pulled back</option><option value="upgrades">Analysts see 20%+ upside</option>
+          <option value="value">Low P/E (under 15)</option><option value="growth">High ROE (over 20%)</option>
+          <option value="dividend">Dividend 2%+</option><option value="watchlist">My watchlist</option>
+        </select>
         <button type="button" class="scr-tog" id="filtersToggleBtn" aria-expanded="false" aria-controls="filtersPanel" onclick="scrToggle('filters')">Filters</button>
         <button type="button" class="scr-tog" id="sectorsToggleBtn" aria-expanded="false" aria-controls="sectorPerfPanel" onclick="scrToggle('sectors')">Sector Chart</button>
       </div>
@@ -1295,9 +1333,11 @@
     <div class="internals" id="homeInternals"></div>
     <div class="home-bottom">
       <div class="gl-panel">
+        <div class="gl-title gl-head">Top Gainers <a href="#" onclick="screenFor('top_gainers');return false">See all ›</a></div>
         <table class="gl-table"><thead><tr><th>Ticker</th><th>Last</th><th>Change</th><th>Volume</th><th>Signal</th></tr></thead><tbody id="gainersBody"></tbody></table>
       </div>
       <div class="gl-panel">
+        <div class="gl-title gl-head">Top Losers <a href="#" onclick="screenFor('top_losers');return false">See all ›</a></div>
         <table class="gl-table"><thead><tr><th>Ticker</th><th>Last</th><th>Change</th><th>Volume</th><th>Signal</th></tr></thead><tbody id="losersBody"></tbody></table>
       </div>
       <div class="home-heatmap-panel">
@@ -1603,13 +1643,15 @@
       </nav>
       <div class="q-meta"><span id="modalSector"></span>
         <button class="q-ico q-star" id="modalStarBtn" onclick="toggleWatchFromModal()">☆ Watch</button>
+        <button class="q-ico" onclick="addToPortfolioFromModal()">+ Portfolio</button>
         <button class="q-ico" onclick="compareFromModal()">⇄ Compare</button>
-        <button class="q-ico" onclick="copyShareLink()">🔗</button></div>
+        <button class="q-ico" onclick="copyShareLink()" aria-label="Copy link">🔗</button></div>
     </div>
     <div class="q-meta-m"><span id="qSectorM"></span>
       <button class="q-ico q-star" onclick="toggleWatchFromModal()">☆ Watch</button>
+      <button class="q-ico" onclick="addToPortfolioFromModal()">+ Portfolio</button>
       <button class="q-ico" onclick="compareFromModal()">⇄ Compare</button>
-      <button class="q-ico" onclick="copyShareLink()">🔗 Share</button></div>
+      <button class="q-ico" onclick="copyShareLink()" aria-label="Copy link">🔗</button></div>
 
     <div class="q-why" id="qWhy" style="display:none"></div>
     <div class="q-signal" id="qSignal"></div>
@@ -2015,7 +2057,13 @@ function updateFilterBadge(){
     badge.textContent = n;
   } else if(badge){ badge.remove(); }
 }
+function screenFor(signal){
+  setView('screener'); resetFiltersSilent(); state.signal = signal;
+  const sel = document.getElementById('signalFilter'); if(sel) sel.value = signal;
+  syncFilterUIFromState(); renderAll(); encodeStateToHash(); scrollTo(0,0);
+}
 function resetFiltersSilent(){
+  const ps = document.getElementById('presetSelect'); if(ps) ps.value = '';
   Object.assign(state, {sector:'All',industry:'All',cap:'All',pe:'All',peg:'All',divYield:'All',roe:'All',margin:'All',maPos:'All',beta:'All',search:'',watchlistOnly:false,signal:'none',page:1,xf:{},nl:null});
 }
 function applyPreset(name){
@@ -2195,6 +2243,13 @@ function closeOn(series, date){            // close on or before a date (series:
   let lo = 0, hi = series.d.length-1, ans = -1;
   while(lo<=hi){ const m=(lo+hi)>>1; if(series.d[m] <= date){ ans=m; lo=m+1; } else hi=m-1; }
   return ans>=0 ? series.c[ans] : null;
+}
+function addToPortfolioFromModal(){
+  const t = modalTicker; if(!t) return;
+  closeModal(); setView('portfolio');
+  const i = document.getElementById('pfTicker'); if(!i) return;
+  i.value = t; pfPrefill();
+  const sh = document.getElementById('pfShares'); if(sh){ sh.focus(); sh.scrollIntoView({block:'center'}); }
 }
 async function pfPrefill(){
   const t = document.getElementById('pfTicker').value.trim().toUpperCase();
@@ -2785,7 +2840,7 @@ async function renderLiveRecord(){
   document.getElementById('lvMonths').innerHTML = months.length ? '<thead><tr><th>List saved</th><th>Held to</th><th class="r">Top fifth</th><th class="r">Index</th><th class="r">Bottom fifth</th></tr></thead><tbody>'+
     months.slice().reverse().map(m=>`<tr><td>${md(m.start)}</td><td>${md(m.end)}${m.complete?'':' <span class="dim-note">(open)</span>'}</td><td class="r">${fPct(m.top)}</td><td class="r">${fPct(m.universe)}</td><td class="r">${fPct(m.bottom)}</td></tr>`).join('')+'</tbody>' : '';
   const ch = (t.methodChanges||[]).map(c=> ` Changed ${md(c.date)}: ${c.note}`).join('');
-  document.getElementById('lvMethod').textContent = (t.method || '') + ch;
+  document.getElementById('lvMethod').innerHTML = `<details><summary>How it's measured</summary>${escapeHtml((t.method || '') + ch)}</details>`;
 }
 async function renderSignalsPage(){
   renderLiveRecord();
@@ -2808,7 +2863,7 @@ async function renderSignalsPage(){
       `<polyline fill="none" stroke="${cols[j]}" stroke-width="2" points="${sr.map((v,i)=>xy(i,v)).join(' ')}"/>`).join('')}
       <text x="30" y="14" class="fb-p">Growth of $100, monthly rebalance</text></svg>
       <div class="sg-legend">${names.map((nm,j)=>`<span><i style="background:${cols[j]}"></i>${nm} ${pctTxt(series[j][n-1]-100)}</span>`).join('')}</div>`;
-    document.getElementById('sgMethod').textContent = bt.method;
+    document.getElementById('sgMethod').innerHTML = `<details><summary>How it's measured</summary>${escapeHtml(bt.method)}</details>`;
     const fac = bt.factors || {};
     document.getElementById('sgFactors').innerHTML = '<thead><tr><th>Factor</th><th class="r">Hit rate</th><th class="r">Avg excess / mo</th><th class="r">Top vs bottom / mo</th><th class="r">Top fifth, cum.</th></tr></thead><tbody>'+
       [['Composite (price factors)', st], ...Object.entries(fac).map(([k,v])=>[k==='risk'?'Low Risk':k[0].toUpperCase()+k.slice(1), v])]
@@ -3096,6 +3151,8 @@ function setView(view){
     if(el) el.style.display = s===view ? 'block':'none';
   });
   document.querySelectorAll('.nav-link[data-nav]').forEach(el=> el.classList.toggle('active', el.dataset.nav===view));
+  const navOn = document.querySelector('.nav-links .nav-link.active[data-nav]');
+  if(navOn && innerWidth <= 600){ const nl = navOn.closest('.nav-links'); nl.scrollTo({left: navOn.offsetLeft - (nl.clientWidth - navOn.offsetWidth)/2, behavior:'smooth'}); }
   document.querySelectorAll('.nav-dropdown').forEach(d=>{
     d.classList.remove('open');
     const inGroup = (NAV_DROPDOWN_GROUPS[d.id]||[]).includes(view);
@@ -3250,7 +3307,7 @@ function fRec(m){ return isNum(m) ? `${m.toFixed(2)} <span class="dim-note">${re
 function estTag(s){ return ''; }
 const pct = (k, label, title) => ({label, title, render:s=> fPct(s[k])});
 const COLUMN_DEFS = {
-  ticker:{label:'Ticker', render:s=>`<b class="tk">${s.ticker}</b>`},
+  ticker:{label:'Ticker', render:s=>`<b class="tk">${s.ticker}</b><span class="tk-sub">${escapeHtml(s.name||'')}</span>`},
   name:{label:'Company', render:s=>s.name},
   sector:{label:'Sector', render:s=>`<span class="sector-tag">${s.sector}</span>`},
   industry:{label:'Industry', render:s=>s.industry},
@@ -4257,7 +4314,7 @@ async function loadIndexCard(id, sym, label){
   if(_idxCharts[id]){ try{ _idxCharts[id].remove(); }catch(e){} delete _idxCharts[id]; }
   const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
   const chart = LightweightCharts.createChart(chartDiv, {
-    width: chartDiv.offsetWidth || 260, height: 80,
+    width: chartDiv.offsetWidth || 260, height: chartDiv.offsetHeight || 80,
     layout: { background:{type:'Solid',color:'transparent'}, textColor: isDark?'rgba(255,255,255,.55)':'rgba(0,0,0,.55)' },
     grid: { vertLines:{visible:false}, horzLines:{visible:false} },
     rightPriceScale:{visible:false}, leftPriceScale:{visible:false}, timeScale:{visible:false, borderVisible:false},
@@ -4684,7 +4741,7 @@ async function renderCalendar(){
         ? `<div class="cal-tiles">${shown.map(e=> `<span class="cal-tile${stockData.some(s=>s.ticker===e.t)?' sp':''}" data-tip="${escAttr(`${e.t} ${e.name} · ${e.time==='BMO'?'before the open':e.time==='AMC'?'after the close':'time not set'}${isNum(e.mcap)?' · '+calMoney(e.mcap):''}`)}" onclick="${stockData.some(s=>s.ticker===e.t)?`openModal('${e.t}')`:''}"><b>${e.t}</b></span>`).join('')}</div>`
         : `<div class="cal-pv-list">${shown.map(e=> `<div>${calTicker(e.t)}<span>${escapeHtml(e.name)}</span></div>`).join('')}</div>`;
       const more = list.length > cap ? `<button class="cal-more" onclick="calMore('${iso}')">+${list.length-cap} more</button>` : '';
-      return `<div class="cal-pv-day${iso===todayIso?' today':''}"><div class="cal-pv-dh">${calFmt(d,{weekday:'long',month:'short',day:'numeric'})}</div>${list.length ? items + more : '<div class="dim-note">No reports</div>'}</div>`;
+      return `<div class="cal-pv-day${iso===todayIso?' today':''}${list.length?'':' empty'}"><div class="cal-pv-dh">${calFmt(d,{weekday:'long',month:'short',day:'numeric'})}</div>${list.length ? items + more : '<div class="dim-note">No reports</div>'}</div>`;
     }).join('')}</div></div>`).join('');
     document.getElementById('calSrc').textContent = 'Source: Yahoo Finance earnings calendar (exchange-listed US stocks). Tiles in bold blue are S&P 500 companies: tap to open them.';
     return;
