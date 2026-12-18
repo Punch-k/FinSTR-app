@@ -1,6 +1,6 @@
 # FinSTR: Free, Open-Source Stock Research + a Monthly Investing Autopilot
 
-### 🌐 Live site: **[punch-k.github.io/FinSTR-app](https://punch-k.github.io/FinSTR-app/)** · ⭐ [Autopilot page](https://punch-k.github.io/FinSTR-app/#view=autopilot) · Built by [Prapanch Kokkalemada](https://punch-k.github.io/Portfolio/)
+### 🌐 Live site: **[punch-k.github.io/FinSTR-app](https://punch-k.github.io/FinSTR-app/)** · ⭐ [Autopilot](https://punch-k.github.io/FinSTR-app/#view=autopilot) In Progress
 
 [![FinSTR market map](assets/img/finstr-og.jpg)](https://punch-k.github.io/FinSTR-app/)
 
